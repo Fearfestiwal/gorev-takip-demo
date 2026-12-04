@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[DEMO] CAN ÇEREZ 1978 | Yönetici Portalı</title>
+    <!-- Favicon & PWA -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="favicon.svg">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#A6192E">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Can Çerez">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <!-- Google Fonts: Plus Jakarta Sans (Proxima Nova Wide hissi) & Playfair Display & DM Serif (Zanaatkar Ustalık) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Supabase Official JS SDK (7/24 Cloud DB & Realtime WebSockets) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Tailwind CSS with Official CAN ÇEREZ Pantone Colors -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        window.tailwind = window.tailwind || {};
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        can: {
+                            red: '#A6192E',       // Pantone 187 C - Tutku ve Otorite
+                            redDark: '#7D1121',   // Koyu kırmızı tonu
+                            redLight: '#C42037',  // Parlak kırmızı
+                            gold: '#FFBF3F',      // Pantone 136 C - Aydınlatma ve Enerji
+                            goldDark: '#D8991D',  // Koyu bal/altın
+                            goldLight: '#FFF6E0', // Yumuşak altın zemin
+                            black: '#31261D',     // Pantone Black 4 C - Kadim ve Derin Antika Siyahı
+                            blackLight: '#46372A',// Açık antika siyah
+                            green: '#1E340C',     // Pantone 574 C - Doğallık Vizesi (Zeytin)
+                            greenLight: '#2C4A14',
+                            brown: '#824701',     // Pantone 731 C - Ustalığın Rengi (Kavrulma Kahvesi)
+                            cream: '#FAF7F2',     // Sıcak fildişi zemin
+                            creamDark: '#F2ECE1', // Kart kenarlıkları
+                            border: '#E8DFC8'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        display: ['"DM Serif Display"', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body {
+            overflow-x: hidden;
+            max-width: 100%;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #FAF7F2;
+        }
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                font-size: 11px !important;
+            }
+            th, td {
+                border: 1px solid #333 !important;
+                padding: 6px 8px !important;
+                color: #000 !important;
+            }
+            th {
+                background-color: #f1f5f9 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+        .print-only {
+            display: none;
+        }
+        .report-person-row {
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .report-person-row:hover {
+            background-color: #f0f9ff;
+        }
+        /* Tüm açılır modalların ekran yüksekliğini aşmasını ve X butonunun kaybolmasını engeller */
+        #settingsModal,
+        #taskModal,
+        #teamModal,
+        #emailModal,
+        #quickMailPickerModal,
+        #bulkReminderModal,
+        #taskCommentsModal,
+        #changePasswordModal,
+        #branchDeptModal,
+        #branchQrModal,
+        #notificationModal {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 9999 !important;
+            padding: 1rem !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        #settingsModal > div,
+        #taskModal > div,
+        #teamModal > div,
+        #emailModal > div,
+        #quickMailPickerModal > div,
+        #bulkReminderModal > div,
+        #taskCommentsModal > div,
+        #changePasswordModal > div,
+        #branchDeptModal > div,
+        #branchQrModal > div,
+        #notificationModal > div {
+            max-height: 88vh !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        #settingsModal > div > div:nth-child(2),
+        #taskModal > div > form,
+        #teamModal > div > div:nth-child(2),
+        #emailModal > div > div:nth-child(2),
+        #quickMailPickerModal > div > div:nth-child(2),
+        #bulkReminderModal > div > div:nth-child(2),
+        #taskCommentsModal > div > #commentModalList,
+        #changePasswordModal > div > form,
+        #branchDeptModal > div > #tabContentBranches,
+        #branchDeptModal > div > #tabContentDepartments,
+        #branchQrModal > div > div:nth-child(2),
+        #notificationModal > div > div:nth-child(2) {
+            overflow-y: auto !important;
+            min-height: 0 !important;
+            flex: 1 1 auto !important;
+        }
+    </style>
+</head>
+<body class="text-stone-800 antialiased min-h-screen flex flex-col bg-[#FAF7F2] overflow-x-hidden">
+
+    <!-- YÖNETİCİ GİRİŞ / KİLİT EKRANI (ŞİFRESİZ GİRİLEMEZ) -->
+    <div id="adminAuthOverlay" class="fixed inset-0 bg-[#241A13]/95 backdrop-blur-md z-[9999] items-center justify-center p-4" style="display: flex;">
+        <script>
+            // Kullanıcı bu oturumda henüz şifre girmemişse kilit ekranı açık kalmalı ve şifre istemelidir
+            (function() {
+                try {
+                    var role = localStorage.getItem('demo_cancerez_active_role');
+                    if (role === 'staff' || sessionStorage.getItem('cancerez_admin_auth') !== 'true') {
+                        return;
+                    }
+                    document.getElementById('adminAuthOverlay').style.setProperty('display', 'none', 'important');
+                } catch(e) {}
+            })();
+        </script>
+        <div class="max-w-md w-full bg-[#31261D] rounded-3xl border border-[#FFBF3F]/40 shadow-2xl p-6 sm:p-8 text-center text-white relative overflow-hidden animate-in fade-in zoom-in duration-200">
+            <!-- Arka plan efektleri -->
+            <div class="absolute -right-16 -top-16 w-52 h-52 bg-[#A6192E]/25 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -left-16 -bottom-16 w-52 h-52 bg-[#FFBF3F]/15 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 space-y-4">
+                <!-- Logo -->
+                <div class="flex justify-center">
+                    <img src="logo.svg" alt="CAN ÇEREZ" class="h-16 w-auto drop-shadow-xl">
+                </div>
+
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#FFBF3F] bg-[#46372A] px-3 py-1 rounded-full border border-[#FFBF3F]/30 inline-block shadow-2xs">
+                        CAN ÇEREZ (1978)
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-black text-white mt-2.5 tracking-tight font-serif">YÖNETİCİ PANELİ GİRİŞİ</h2>
+                    <p class="text-xs text-[#E5DCD0] mt-1">Şirket içi koordinasyon ve görev yönetimine erişmek için lütfen yönetici şifrenizi giriniz.</p>
+                </div>
+
+                <form onsubmit="handleAdminLogin(event)" class="space-y-3.5 pt-2">
+                    <div class="relative">
+                        <input type="password" id="adminPassInput" placeholder="Yönetici Şifreniz..." autofocus required
+                               class="w-full px-4 py-3 bg-[#1C140E] border border-[#FFBF3F]/40 rounded-2xl text-center text-white text-base tracking-widest font-mono focus:outline-none focus:ring-2 focus:ring-[#FFBF3F] focus:border-transparent placeholder:text-stone-500">
+                        <button type="button" onclick="toggleAdminPassVisibility()" class="absolute right-3.5 top-3.5 text-stone-400 hover:text-white text-sm cursor-pointer">
+                            <i id="adminPassEye" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+
+                    <div id="adminAuthError" class="hidden text-xs text-rose-200 font-bold bg-[#A6192E]/40 border border-[#A6192E] p-2.5 rounded-xl">
+                        <i class="fa-solid fa-triangle-exclamation mr-1 text-[#FFBF3F]"></i> Hatalı şifre! Lütfen tekrar deneyiniz.
+                    </div>
+
+                    <!-- BENİ HATIRLA TOGGLE (YÖNETİCİ GİRİŞİ) -->
+                    <div onclick="toggleAdminOverlayRemember()" class="flex items-center justify-between p-2.5 rounded-xl bg-[#1C140E] border border-[#FFBF3F]/30 hover:border-[#FFBF3F] cursor-pointer select-none transition-all active:scale-[0.99]">
+                        <div class="flex items-center gap-2.5 text-left">
+                            <div id="adminOverlayRememberIcon" class="w-7 h-7 rounded-lg bg-[#1E340C] text-[#FFBF3F] flex items-center justify-center text-xs shadow-xs">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold text-white block">Beni Hatırla</span>
+                                <span id="adminOverlayRememberSubtext" class="text-[10px] text-stone-300">Bu cihazda oturumu sürekli açık tut</span>
+                            </div>
+                        </div>
+                        <div id="adminOverlayRememberSwitch" class="w-10 h-5.5 bg-[#1E340C] rounded-full p-0.5 transition-colors flex items-center">
+                            <div id="adminOverlayRememberKnob" class="w-4.5 h-4.5 bg-white rounded-full shadow-sm transform translate-x-4.5 transition-transform flex items-center justify-center text-[8px] text-[#1E340C] font-black">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                        </div>
+                        <input type="hidden" id="adminOverlayRememberMe" value="true">
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-gradient-to-r from-[#A6192E] to-[#8C1224] hover:from-[#B81D33] hover:to-[#A6192E] text-white font-extrabold rounded-2xl shadow-lg shadow-[#A6192E]/30 border border-[#FFBF3F]/40 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer text-sm">
+                        <i class="fa-solid fa-unlock-keyhole text-[#FFBF3F]"></i>
+                        Giriş Yap
+                    </button>
+                </form>
+
+                <div class="pt-3 border-t border-[#46372A] flex items-center justify-between text-[11px] text-[#A69788]">
+                    <button type="button" onclick="goToPersonnelScreen()" class="text-[#FFBF3F] hover:underline flex items-center gap-1 font-semibold cursor-pointer">
+                        <i class="fa-solid fa-users"></i> Personel Ekranına Git
+                    </button>
+                    <span>İlk Giriş Şifresi: <strong class="text-white">1978</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÜST BAR (CAN ÇEREZ YÖNETİCİ NAVBAR & SAYFA SEKMELERİ - ENTEGRE ÇAKIŞMASIZ HEADER) -->
+    <header class="bg-white/95 backdrop-blur-md text-[#31261D] shadow-xs sticky top-0 z-30 no-print border-b border-[#E8DFC8] w-full">
+        <!-- 1. Üst Satır: Logo, Durum ve Aksiyon Butonları -->
+        <div class="border-b border-[#E8DFC8]/60">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between min-h-[3.5rem] sm:min-h-[4.25rem] py-1.5 sm:py-2 gap-2">
+                    <!-- Sol Logo & Başlık (CAN ÇEREZ 1978) -->
+                    <div class="flex items-center gap-2 sm:gap-3 min-w-0 shrink">
+                        <a href="index.html" class="flex items-center gap-2 sm:gap-3 group min-w-0">
+                            <img src="logo.svg" alt="CAN ÇEREZ 1978" class="h-8 sm:h-11 w-auto object-contain transition-transform group-hover:scale-105 shrink-0">
+                            <div class="hidden sm:block min-w-0">
+                                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                                    <span class="text-[10px] bg-[#A6192E] text-white px-2 py-0.5 rounded-full font-extrabold uppercase tracking-wider border border-[#FFBF3F]/50 shadow-xs whitespace-nowrap">
+                                        👑 YÖNETİCİ PANELİ
+                                    </span>
+                                    <span class="hidden xl:inline-block text-[9px] bg-[#FAF2E6] text-[#A6192E] px-2 py-0.5 rounded-md font-extrabold uppercase tracking-wider border border-[#D49B28]/40 whitespace-nowrap">
+                                        CAN ÇEREZ (1978)
+                                    </span>
+                                    <button id="serverStatusBadge" onclick="syncWithServer(true)" title="Bulut / Yerel veriyi yenilemek için tıklayın" class="hidden text-[10px] px-2 py-0.5 rounded font-semibold flex items-center gap-1 cursor-pointer hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"></button>
+                                </div>
+                                <p class="text-[11px] text-[#5C4A3C] font-medium hidden lg:block truncate">Haftalık Koordinasyon Toplantısı & Aksiyon Portalı</p>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Sağ Aksiyon Butonları (Mobil İçin İç İçe Gömülü & Masaüstü İçin Geniş) -->
+                    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                        <!-- PWA YÜKLEME BUTONU -->
+                        <button id="pwaInstallBtn" onclick="installPWA()" title="Can Çerez Uygulamasını Bilgisayar veya Telefona Yükle" class="hidden bg-[#FFBF3F] hover:bg-[#E5A529] text-[#31261D] text-xs font-black h-9 px-2.5 sm:px-3 rounded-xl shadow-md transition-all flex items-center gap-1.5 active:scale-95 whitespace-nowrap cursor-pointer animate-pulse">
+                            <i class="fa-solid fa-cloud-arrow-down text-xs"></i>
+                            <span class="hidden md:inline">Yükle</span>
+                        </button>
+
+                        <!-- 1. ANA CTA: + YENİ GÖREV (Her Ekranda Görünür) -->
+                        <button onclick="openNewTaskModal()" class="h-9 px-3 sm:px-4 rounded-xl bg-gradient-to-r from-[#A6192E] to-[#8C1224] hover:from-[#B81D33] hover:to-[#A6192E] text-white font-black text-xs sm:text-sm border border-[#FFBF3F]/60 shadow-md shadow-[#A6192E]/25 transition-all flex items-center gap-1.5 sm:gap-2 active:scale-95 whitespace-nowrap cursor-pointer">
+                            <i class="fa-solid fa-plus text-xs text-[#FFBF3F]"></i>
+                            <span class="hidden sm:inline">Yeni Görev</span>
+                            <span class="sm:hidden">Görev</span>
+                        </button>
+
+                        <!-- 2. GEÇİŞ: PERSONEL EKRANI (Masaüstünde Doğrudan, Mobilde Menü İçinde) -->
+                        <button onclick="goToPersonnelScreen()" title="Personel Görev Ekranına Geç" class="hidden lg:flex h-9 px-3 rounded-xl bg-[#FAF7F2] hover:bg-[#F2ECE1] text-[#31261D] font-bold text-xs sm:text-sm border border-[#D49B28]/40 transition-all items-center gap-1.5 active:scale-95 whitespace-nowrap cursor-pointer shadow-xs">
+                            <i class="fa-solid fa-users text-[#A6192E] text-xs"></i>
+                            <span>Personel Ekranı</span>
+                        </button>
+
+                        <!-- 3. BİRLEŞİK YÖNETİM & ARAÇLAR MENÜSÜ (Mobilde Tüm Sağ Üst Araçları İç İçe Barındırır) -->
+                        <div class="relative inline-block text-left" id="adminQuickToolsWrapper">
+                            <button type="button" onclick="toggleAdminQuickToolsMenu(event)" id="btnAdminQuickTools" title="Yönetim Araçları, Personel Ekranı, Ayarlar ve Çıkış Menüsü"
+                                    class="h-9 px-2.5 sm:px-3 rounded-xl bg-[#FAF7F2] hover:bg-[#F2ECE1] text-[#A6192E] font-bold text-xs sm:text-sm border border-[#D49B28]/40 transition-all flex items-center gap-1.5 active:scale-95 whitespace-nowrap cursor-pointer shadow-xs">
+                                <i class="fa-solid fa-bars-staggered lg:fa-layer-group text-xs"></i>
+                                <span class="hidden lg:inline">Yönetim Araçları</span>
+                                <span class="lg:hidden">Menü & Araçlar</span>
+                                <i class="fa-solid fa-chevron-down text-[10px] ml-0.5 opacity-80 transition-transform duration-200" id="toolsMenuChevron"></i>
+                            </button>
+
+                            <!-- AÇILIR LÜKS PANEL (DROPDOWN - MOBİL & MASAÜSTÜ TAM ENTEGRE) -->
+                            <div id="adminQuickToolsDropdown" class="hidden absolute right-0 mt-2 w-72 sm:w-80 max-w-[calc(100vw-1.5rem)] bg-white border-2 border-[#FFBF3F]/70 rounded-2xl shadow-2xl z-50 py-2 divide-y divide-[#E8DFC8]/60 animate-in fade-in slide-in-from-top-2 duration-150 backdrop-blur-xl">
+                                <div class="px-4 py-2 flex items-center justify-between">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#A6192E]">Hızlı Erişim & Araçlar</span>
+                                    <span class="text-[9px] text-[#D49B28] font-bold font-mono">CAN ÇEREZ (1978)</span>
+                                </div>
+
+                                <!-- Hızlı Sistem Kısayolları (Personel, Bildirim, Yazdır, Ayarlar - İç İçe Gömülü Kutu) -->
+                                <div class="px-3 py-2.5 bg-[#FAF7F2]/70">
+                                    <div class="grid grid-cols-4 gap-1.5">
+                                        <button type="button" onclick="goToPersonnelScreen(); closeAdminQuickToolsMenu();" class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl bg-white hover:bg-[#FAF2E6] border border-[#E8DFC8] text-[#31261D] hover:text-[#A6192E] transition-all cursor-pointer shadow-2xs">
+                                            <i class="fa-solid fa-users text-xs text-[#A6192E]"></i>
+                                            <span class="text-[10px] font-bold leading-tight text-center">Personel</span>
+                                        </button>
+                                        <button type="button" onclick="togglePushNotifications(); closeAdminQuickToolsMenu();" class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl bg-white hover:bg-[#FAF2E6] border border-[#E8DFC8] text-[#31261D] hover:text-[#A6192E] transition-all cursor-pointer shadow-2xs">
+                                            <i class="fa-solid fa-bell text-xs text-[#D49B28]"></i>
+                                            <span class="text-[10px] font-bold leading-tight text-center">Bildirim</span>
+                                        </button>
+                                        <button type="button" onclick="openSettingsModal(); closeAdminQuickToolsMenu();" class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl bg-white hover:bg-[#FAF2E6] border border-[#E8DFC8] text-[#31261D] hover:text-[#A6192E] transition-all cursor-pointer shadow-2xs">
+                                            <i class="fa-solid fa-gear text-xs text-[#5C4A3C]"></i>
+                                            <span class="text-[10px] font-bold leading-tight text-center">Ayarlar</span>
+                                        </button>
+                                        <button type="button" onclick="closeAdminQuickToolsMenu(); window.print();" class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl bg-white hover:bg-[#FAF2E6] border border-[#E8DFC8] text-[#31261D] hover:text-[#A6192E] transition-all cursor-pointer shadow-2xs">
+                                            <i class="fa-solid fa-print text-xs text-[#1E340C]"></i>
+                                            <span class="text-[10px] font-bold leading-tight text-center">Yazdır</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="py-1">
+                                    <!-- Ekip & PIN -->
+                                    <button type="button" onclick="openTeamModal(); closeAdminQuickToolsMenu();" class="w-full text-left px-4 py-2 hover:bg-[#FAF7F2] flex items-center gap-3 transition-colors group cursor-pointer">
+                                        <div class="w-8 h-8 rounded-lg bg-[#FAF2E6] group-hover:bg-[#FFBF3F] text-[#A6192E] group-hover:text-[#31261D] flex items-center justify-center text-sm transition-all shrink-0 border border-[#FFBF3F]/30">
+                                            <i class="fa-solid fa-users-gear"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="text-xs sm:text-sm font-bold text-[#31261D] group-hover:text-[#A6192E] truncate">Ekip & PIN Yönetimi</div>
+                                            <div class="text-[11px] text-[#7A6A5C] truncate">Personel listesi, şube atama & PIN kodları</div>
+                                        </div>
+                                    </button>
+
+                                    <!-- Şube & Birim Yönetimi -->
+                                    <button type="button" onclick="openBranchDeptModal(); closeAdminQuickToolsMenu();" class="w-full text-left px-4 py-2 hover:bg-[#FAF7F2] flex items-center gap-3 transition-colors group cursor-pointer">
+                                        <div class="w-8 h-8 rounded-lg bg-[#FAF2E6] group-hover:bg-[#FFBF3F] text-[#A6192E] group-hover:text-[#31261D] flex items-center justify-center text-sm transition-all shrink-0 border border-[#FFBF3F]/30">
+                                            <i class="fa-solid fa-building-circle-gear"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="text-xs sm:text-sm font-bold text-[#31261D] group-hover:text-[#A6192E] truncate">Şube & Birim Yönetimi</div>
+                                            <div class="text-[11px] text-[#7A6A5C] truncate">Şube ve fabrika birimlerini ekle, düzenle, sil</div>
+                                        </div>
+                                    </button>
+
+                                    <!-- Şube QR Kodları -->
+                                    <button type="button" onclick="openBranchQrModal(); closeAdminQuickToolsMenu();" class="w-full text-left px-4 py-2 hover:bg-[#FAF7F2] flex items-center gap-3 transition-colors group cursor-pointer">
+                                        <div class="w-8 h-8 rounded-lg bg-[#FAF2E6] group-hover:bg-[#FFBF3F] text-[#A6192E] group-hover:text-[#31261D] flex items-center justify-center text-sm transition-all shrink-0 border border-[#FFBF3F]/30">
+                                            <i class="fa-solid fa-qrcode"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="text-xs sm:text-sm font-bold text-[#31261D] group-hover:text-[#A6192E] truncate">Şube Tezgâh QR Kodları</div>
+                                            <div class="text-[11px] text-[#7A6A5C] truncate">Tezgâhlar için hızlı giriş karekodu üret & yazdır</div>
+                                        </div>
+                                    </button>
+
+                                    <!-- Toplu Hatırlatma -->
+                                    <button type="button" onclick="openBulkReminderModal(); closeAdminQuickToolsMenu();" class="w-full text-left px-4 py-2 hover:bg-rose-50 flex items-center gap-3 transition-colors group cursor-pointer">
+                                        <div class="w-8 h-8 rounded-lg bg-rose-100 group-hover:bg-[#A6192E] text-[#A6192E] group-hover:text-white flex items-center justify-center text-sm transition-all shrink-0 border border-rose-200">
+                                            <i class="fa-solid fa-bullhorn"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="text-xs sm:text-sm font-bold text-[#31261D] group-hover:text-[#A6192E] truncate">Toplu Görev Hatırlatma</div>
+                                            <div class="text-[11px] text-[#7A6A5C] truncate">Açık/geciken görevi olan personele toplu uyarı</div>
+                                        </div>
+                                    </button>
+
+                                    <!-- Şifre Değiştir -->
+                                    <button type="button" onclick="openChangePasswordModal(); closeAdminQuickToolsMenu();" class="w-full text-left px-4 py-2 hover:bg-[#FAF7F2] flex items-center gap-3 transition-colors group cursor-pointer">
+                                        <div class="w-8 h-8 rounded-lg bg-[#FAF2E6] group-hover:bg-[#FFBF3F] text-[#A6192E] group-hover:text-[#31261D] flex items-center justify-center text-sm transition-all shrink-0 border border-[#FFBF3F]/30">
+                                            <i class="fa-solid fa-key"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="text-xs sm:text-sm font-bold text-[#31261D] group-hover:text-[#A6192E] truncate">Yönetici Şifresini Değiştir</div>
+                                            <div class="text-[11px] text-[#7A6A5C] truncate">Yönetim paneli giriş şifrenizi güncelleyin</div>
+                                        </div>
+                                    </button>
+                                </div>
+
+                                <!-- Alt Bölüm: Güvenli Çıkış -->
+                                <div class="px-3 pt-2 pb-1">
+                                    <button type="button" onclick="closeAdminQuickToolsMenu(); logoutAdmin();" class="w-full py-2 px-3 rounded-xl bg-rose-50 hover:bg-[#A6192E] text-[#A6192E] hover:text-white font-bold text-xs border border-rose-200 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                                        <i class="fa-solid fa-lock text-xs"></i>
+                                        <span>Oturumu Kapat ve Ekranı Kilitle</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4. ARAÇLAR DOKU (Sadece Geniş Masaüstünde Doğrudan Görünür, Mobilde Menü İçindedir) -->
+                        <div class="hidden lg:flex items-center bg-[#FAF7F2] p-1 rounded-xl border border-[#E8DFC8] shadow-inner">
+                            <button id="btnToggleNotifications" onclick="togglePushNotifications()" title="Anlık Sistem Bildirimlerini Aç/Kapat" class="w-8 h-8 rounded-lg flex items-center justify-center text-[#5C4A3C] hover:text-[#A6192E] hover:bg-white transition-all cursor-pointer">
+                                <i id="notifIcon" class="fa-regular fa-bell text-sm"></i>
+                            </button>
+                            <button onclick="window.print()" title="Yazdır veya PDF Kaydet" class="w-8 h-8 rounded-lg flex items-center justify-center text-[#5C4A3C] hover:text-[#A6192E] hover:bg-white transition-all cursor-pointer">
+                                <i class="fa-solid fa-print text-sm"></i>
+                            </button>
+                            <button onclick="openSettingsModal()" title="Bulut, Domain & Yedekleme Ayarları" class="w-8 h-8 rounded-lg flex items-center justify-center text-[#5C4A3C] hover:text-[#A6192E] hover:bg-white transition-all cursor-pointer">
+                                <i class="fa-solid fa-gear text-sm"></i>
+                            </button>
+                        </div>
+
+                        <!-- 5. GÜVENLİ ÇIKIŞ BUTONU (Sadece Geniş Masaüstünde Doğrudan, Mobilde Menü İçindedir) -->
+                        <button onclick="logoutAdmin()" title="Yönetici Oturumunu Kapat ve Ekranı Kilitle" class="hidden lg:flex h-9 px-3 rounded-xl bg-rose-50 hover:bg-[#A6192E] text-[#A6192E] hover:text-white font-bold text-xs sm:text-sm border border-rose-300 transition-all items-center gap-1.5 active:scale-95 whitespace-nowrap cursor-pointer shadow-xs">
+                            <i class="fa-solid fa-lock text-xs"></i>
+                            <span>Çıkış</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Alt Satır: Sayfa Sekmeleri (Haftalık Koordinasyon | Görev Aksiyon Listesi) -->
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 sm:flex items-center gap-1.5 sm:gap-2 py-2">
+                <button id="navTab1" onclick="switchMainPage(1)" class="flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-xl text-[11px] sm:text-sm font-bold transition-all bg-[#A6192E] text-white shadow-md shadow-[#A6192E]/25 border border-[#FFBF3F]/40 cursor-pointer min-w-0">
+                    <i class="fa-solid fa-handshake shrink-0"></i>
+                    <span class="truncate">Haftalık Koordinasyon</span>
+                </button>
+
+                <button id="navTab2" onclick="switchMainPage(2)" class="flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-xl text-[11px] sm:text-sm font-bold transition-all text-[#5C4A3C] hover:text-[#31261D] hover:bg-[#F2ECE1] cursor-pointer min-w-0">
+                    <i class="fa-solid fa-list-check shrink-0"></i>
+                    <span class="truncate">Görev Aksiyon Listesi</span>
+                    <span id="badgeTotalTasks" class="bg-[#E8DFC8] text-[#4A3B2D] text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full font-bold shrink-0">0 Görev</span>
+                </button>
+            </div>
+        </div>
+    </header>
+<!-- ANA İÇERİK ALANI -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full min-w-0">
+
+        <!-- AKILLI UYARI & BİLDİRİM BANDI (GECİKEN & BUGÜN BİTEN İŞLER) -->
+        <div id="smartAlertBanner" class="no-print mb-6 hidden"></div>
+
+        <!-- ============================================================== -->
+        <!-- YÖNETİM PERFORMANS RAPORU                                      -->
+        <!-- ============================================================== -->
+        <div id="page1Container" class="space-y-6">
+
+            <div class="print-only mb-4 border-b-2 border-[#31261D] pb-2">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-xl font-bold tracking-tight text-[#31261D]">CAN ÇEREZ (1978) - KOORDİNASYON VE AKSİYON RAPORU</h2>
+                        <p class="text-xs font-semibold text-[#824701]">YÖNETİM PERFORMANS RAPORU & DURUM ÖZETİ • ADIYLA TADIYLA CAN'DAN</p>
+                    </div>
+                    <div class="text-right text-xs text-[#31261D]">
+                        <p><strong>Tarih:</strong> <span class="printDateSpan"></span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HAFTALIK KOORDİNASYON TOPLANTI BAŞLIĞI -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:p-5 rounded-3xl border border-[#E8DFC8] shadow-xs">
+                <div>
+                    <span class="text-[10px] uppercase font-extrabold tracking-widest text-[#A6192E] flex items-center gap-1.5">
+                        <i class="fa-solid fa-handshake text-[#D49B28]"></i>
+                        <span>CAN ÇEREZ (1978) • HAFTALIK KOORDİNASYON TOPLANTISI</span>
+                    </span>
+                    <h2 class="text-lg sm:text-xl font-black text-[#31261D] tracking-tight mt-0.5">
+                        Haftalık Koordinasyon Paneli
+                    </h2>
+                    <p class="text-xs text-[#5C4A3C] mt-0.5">
+                        Haftalık toplantı aksiyonları, şube performans ligi ve sorumlu kişi görev matrisi.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" onclick="openNewTaskModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#A6192E] hover:bg-[#8C1224] text-white font-bold text-xs rounded-xl shadow-md shadow-[#A6192E]/20 border border-[#FFBF3F]/30 transition-all hover:scale-105 active:scale-95 cursor-pointer">
+                        <i class="fa-solid fa-plus text-[#FFBF3F]"></i>
+                        <span>Yeni Görev / Aksiyon Ekle</span>
+                    </button>
+                    <button type="button" onclick="switchMainPage(2)" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FAF7F2] hover:bg-[#EFE8DD] text-[#31261D] font-bold text-xs rounded-xl border border-[#E8DFC8] transition-all cursor-pointer shadow-2xs">
+                        <span>Aksiyon Listesini Gör</span>
+                        <i class="fa-solid fa-arrow-right text-xs text-[#A6192E]"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4'lü Özet Kartları (Tıklanabilir ve Göreve Yönlendirir) -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+                <div onclick="switchMainPage(2)" title="Tüm görevleri listele" class="bg-white rounded-2xl p-3 sm:p-5 shadow-xs border border-[#E8DFC8] hover:border-[#A6192E] hover:shadow-md transition-all cursor-pointer flex items-center justify-between gap-2 overflow-hidden group">
+                    <div class="min-w-0 flex-1">
+                        <span class="text-[10px] sm:text-xs font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1 truncate">
+                            <i class="fa-solid fa-list-check text-[#A6192E] shrink-0"></i> <span class="truncate">Toplam Görev</span>
+                        </span>
+                        <h3 id="p1Total" class="text-xl sm:text-3xl font-black text-stone-900 mt-0.5 sm:mt-1">0</h3>
+                        <p class="text-[10px] sm:text-[11px] text-[#A6192E] font-bold mt-0.5 group-hover:underline truncate">Görevleri Gör ↗</p>
+                    </div>
+                    <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-[#FAF7F2] text-[#31261D] group-hover:bg-[#A6192E] group-hover:text-white transition-colors border border-[#E8DFC8] flex items-center justify-center text-sm sm:text-lg shadow-2xs shrink-0">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    </div>
+                </div>
+
+                <div onclick="filterTasksByQuickType('Geciken')" title="Geciken görevleri listele" class="bg-white rounded-2xl p-3 sm:p-5 shadow-xs border border-rose-200 bg-rose-50/30 flex items-center justify-between gap-2 overflow-hidden cursor-pointer hover:border-rose-400 hover:shadow-md transition-all group">
+                    <div class="min-w-0 flex-1">
+                        <span class="text-[10px] sm:text-xs font-bold text-[#A6192E] uppercase tracking-wider flex items-center gap-1 truncate">
+                            <i class="fa-solid fa-triangle-exclamation shrink-0"></i> <span class="truncate">Geciken İşler</span>
+                        </span>
+                        <h3 id="p1Delayed" class="text-xl sm:text-3xl font-black text-[#A6192E] mt-0.5 sm:mt-1">0</h3>
+                        <p id="p1DelayedRatio" class="text-[10px] sm:text-[11px] text-rose-600 font-semibold mt-0.5 truncate">İşlerin %0'ı gecikmede</p>
+                    </div>
+                    <div class="flex flex-col items-end gap-1 shrink-0">
+                        <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-rose-100 text-[#A6192E] flex items-center justify-center text-sm sm:text-lg animate-pulse group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </div>
+                        <span class="hidden sm:inline-block text-[10px] font-extrabold text-[#A6192E] bg-rose-200/80 px-2 py-0.5 rounded-full whitespace-nowrap">Listele ↗</span>
+                    </div>
+                </div>
+
+                <div onclick="filterTasksByQuickType('Devam Ediyor')" title="Bekleyen görevleri listele" class="bg-white rounded-2xl p-3 sm:p-5 shadow-xs border border-[#FFBF3F]/40 bg-[#FFFDF7] hover:border-[#FFBF3F] hover:shadow-md transition-all cursor-pointer flex items-center justify-between gap-2 overflow-hidden group">
+                    <div class="min-w-0 flex-1">
+                        <span class="text-[10px] sm:text-xs font-bold text-amber-800 uppercase tracking-wider flex items-center gap-1 truncate">
+                            <i class="fa-solid fa-hourglass-half shrink-0"></i> <span class="truncate">Bekleyen İşler</span>
+                        </span>
+                        <h3 id="p1Open" class="text-xl sm:text-3xl font-black text-amber-700 mt-0.5 sm:mt-1">0</h3>
+                        <p id="p1OpenRatio" class="text-[10px] sm:text-[11px] text-amber-700 font-semibold mt-0.5 truncate">İşlerin %0'ı açık</p>
+                    </div>
+                    <div class="flex flex-col items-end gap-1 shrink-0">
+                        <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-[#FFF6E0] text-[#D8991D] group-hover:bg-[#FFBF3F] group-hover:text-[#31261D] transition-colors border border-[#FFBF3F]/30 flex items-center justify-center text-sm sm:text-lg">
+                            <i class="fa-solid fa-spinner"></i>
+                        </div>
+                        <span class="hidden sm:inline-block text-[10px] font-extrabold text-[#824701] bg-[#FFF3D6] px-2 py-0.5 rounded-full whitespace-nowrap">Listele ↗</span>
+                    </div>
+                </div>
+
+                <div onclick="filterTasksByQuickType('Tamamlandı')" title="Tamamlanan görevleri listele" class="bg-white rounded-2xl p-3 sm:p-5 shadow-xs border border-[#1E340C]/30 bg-[#F4F9F0] hover:border-[#1E340C] hover:shadow-md transition-all cursor-pointer flex items-center justify-between gap-2 overflow-hidden group">
+                    <div class="min-w-0 flex-1">
+                        <span class="text-[10px] sm:text-xs font-bold text-[#1E340C] uppercase tracking-wider flex items-center gap-1 truncate">
+                            <i class="fa-solid fa-circle-check shrink-0"></i> <span class="truncate">Tamamlanan</span>
+                        </span>
+                        <h3 id="p1Completed" class="text-xl sm:text-3xl font-black text-[#1E340C] mt-0.5 sm:mt-1">0</h3>
+                        <p id="p1CompletedRatio" class="text-[10px] sm:text-[11px] text-[#2C4A14] font-semibold mt-0.5 truncate">İşlerin %0'ı bitti</p>
+                    </div>
+                    <div class="flex flex-col items-end gap-1 shrink-0">
+                        <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-[#E6F3DF] text-[#1E340C] border border-[#1E340C]/20 flex items-center justify-center text-sm sm:text-lg">
+                            <i class="fa-solid fa-trophy text-[#FFBF3F]"></i>
+                        </div>
+                        <span class="hidden sm:inline-block text-[10px] font-extrabold text-[#1E340C] bg-[#E0EED7] px-2 py-0.5 rounded-full whitespace-nowrap">Listele ↗</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ŞUBE PERFORMANS LİGİ & BAŞARI SIRALAMASI (GAMIFICATION) -->
+            <div class="bg-white rounded-3xl shadow-sm border border-[#E8DFC8] overflow-hidden p-5 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E8DFC8] pb-3">
+                    <div>
+                        <h3 class="font-extrabold text-[#31261D] text-sm sm:text-base flex items-center gap-2 flex-wrap">
+                            <i class="fa-solid fa-trophy text-[#FFBF3F] text-base sm:text-lg shrink-0"></i>
+                            <span>Şube Performans Ligi & Başarı Sıralaması</span>
+                            <span class="text-[10px] bg-[#1E340C] text-[#FFBF3F] font-bold px-2.5 py-0.5 rounded-full uppercase border border-[#FFBF3F]/30 shadow-2xs whitespace-nowrap shrink-0">Haftalık Liderlik</span>
+                        </h3>
+                        <p class="text-xs text-[#5C4A3C] mt-0.5">
+                            CAN ÇEREZ şubelerinin haftalık görev bitirme oranları. Kartlara tıklayarak o şubenin görevlerini anında listeleyebilirsiniz.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="openBranchDeptModal('branches')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF7F2] hover:bg-[#EFE8DD] text-[#31261D] font-bold text-xs rounded-xl border border-[#E8DFC8] transition-all cursor-pointer shadow-2xs">
+                            <i class="fa-solid fa-building-circle-gear text-[#A6192E]"></i>
+                            <span>Şube & Birimleri Yönet</span>
+                        </button>
+                        <button onclick="openBranchQrModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF7F2] hover:bg-[#EFE8DD] text-[#31261D] font-bold text-xs rounded-xl border border-[#E8DFC8] transition-all cursor-pointer shadow-2xs">
+                            <i class="fa-solid fa-qrcode text-[#A6192E]"></i>
+                            <span>Şube QR Kodları</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="branchLeagueGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <!-- Dinamik olarak renderBranchLeague() tarafından doldurulacak -->
+                </div>
+            </div>
+
+            <!-- SORUMLU KİŞİLER RAPOR & MAİL GÖNDERME MATRİSİ -->
+            <div class="bg-white rounded-3xl shadow-sm border border-[#E8DFC8] overflow-hidden">
+                <div class="px-6 py-4 bg-[#F7F2EA] border-b border-[#E8DFC8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-bold text-[#31261D] text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-users-gear text-[#A6192E]"></i>
+                            Sorumlu Kişi Performans Tablosu & İletişim Merkezi
+                        </h3>
+                        <p class="text-xs text-stone-500 mt-0.5">
+                            Satıra tıklayarak veya butonları kullanarak personele özel aksiyon özetini WhatsApp veya Gmail ile gönderebilirsiniz.
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <!-- TOPLU HATIRLATMA BUTONU -->
+                        <button onclick="openBulkReminderModal()" class="inline-flex items-center gap-2 px-3.5 py-2 bg-[#A6192E] hover:bg-[#8C1224] text-white font-bold text-xs rounded-xl shadow-md shadow-[#A6192E]/25 border border-[#FFBF3F]/30 transition-all hover:scale-105 active:scale-95 cursor-pointer">
+                            <i class="fa-solid fa-bullhorn text-[#FFBF3F]"></i>
+                            <span>Bekleyen Herkese Hatırlat</span>
+                        </button>
+
+                        <!-- ÇALIŞAN GERÇEK MAİL BUTONU -->
+                        <button onclick="openQuickMailPickerModal()" class="inline-flex items-center gap-2 px-3.5 py-2 bg-[#31261D] hover:bg-[#46372A] text-[#FFBF3F] font-bold text-xs rounded-xl shadow-md shadow-[#31261D]/30 border border-[#FFBF3F]/30 transition-all hover:scale-105 active:scale-95 cursor-pointer">
+                            <i class="fa-solid fa-paper-plane text-xs"></i>
+                            <span>Kişiye Özel Bildir</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-[#31261D] border-collapse">
+                        <thead class="bg-[#FAF7F2] text-[#4A3B2D] font-bold uppercase tracking-wider border-b border-[#E8DFC8]">
+                            <tr>
+                                <th class="py-3.5 px-4 w-12 text-center text-[#824701]">#</th>
+                                <th class="py-3.5 px-4 min-w-[200px]">Sorumlu Kişi & Rolü</th>
+                                <th class="py-3.5 px-3 w-32">İletişim / E-posta</th>
+                                <th class="py-3.5 px-3 text-center w-24">Toplam İş</th>
+                                <th class="py-3.5 px-3 text-center w-24 text-[#A6192E]">Geciken</th>
+                                <th class="py-3.5 px-3 text-center w-24 text-[#824701]">Bekleyen</th>
+                                <th class="py-3.5 px-3 text-center w-24 text-[#1E340C]">Biten</th>
+                                <th class="py-3.5 px-4 w-48 text-center">Tamamlanma %</th>
+                                <th class="py-3.5 px-4 text-center w-48 no-print">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportTableBody" class="divide-y divide-[#E8DFC8]/50"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- HIZLI GÖREV & AKSİYON LİSTESİ ÖZETİ -->
+            <div class="bg-white rounded-3xl shadow-sm border border-[#E8DFC8] overflow-hidden">
+                <div class="px-6 py-4 bg-[#F7F2EA] border-b border-[#E8DFC8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-bold text-[#31261D] text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-[#A6192E]"></i>
+                            Aktif Görevler & Aksiyon Listesi (Hızlı Bakış)
+                        </h3>
+                        <p class="text-xs text-stone-500 mt-0.5">
+                            Sistemdeki görevleri burada anında görebilir, düzenleyebilir veya Görev Aksiyon Listesine geçerek filtreleme & kart panosunu kullanabilirsiniz.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button onclick="openNewTaskModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#1E340C] hover:bg-[#2b4b12] text-white font-bold text-xs rounded-xl shadow-md border border-[#FFBF3F]/30 transition-all cursor-pointer hover:scale-105 active:scale-95">
+                            <i class="fa-solid fa-plus text-[#FFBF3F]"></i>
+                            <span>Yeni Görev Ekle</span>
+                        </button>
+                        <button onclick="switchMainPage(2)" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#A6192E] hover:bg-[#8C1224] text-white font-bold text-xs rounded-xl shadow-md shadow-[#A6192E]/25 border border-[#FFBF3F]/30 transition-all cursor-pointer hover:scale-105 active:scale-95">
+                            <span>Görev Aksiyon Listesini Aç</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="page1QuickTasksContainer" class="p-4 sm:p-5 space-y-3">
+                    <!-- Javascript ile dinamik doldurulacak -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- GÖREV AKSİYON LİSTESİ                                          -->
+        <!-- ============================================================== -->
+        <div id="page2Container" class="hidden space-y-6">
+
+            <div class="print-only mb-4 border-b-2 border-[#31261D] pb-2">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-xl font-bold tracking-tight text-[#31261D]">CAN ÇEREZ (1978) - KOORDİNASYON TOPLANTISI AKSİYON DETAYLARI</h2>
+                        <p class="text-xs font-semibold text-[#824701]">GÖREV AKSİYON LİSTESİ & ÇÖZÜM MADDELERİ • ADIYLA TADIYLA CAN'DAN</p>
+                    </div>
+                    <div class="text-right text-xs text-[#31261D]">
+                        <p><strong>Tarih:</strong> <span class="printDateSpan"></span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FİLTRE VE ARAMA PANELİ -->
+            <div class="bg-white rounded-2xl shadow-sm border border-[#E8DFC8] p-4 no-print">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-[#824701]/60 text-xs"></i>
+                        <input type="text" id="searchInput" oninput="renderApp()" placeholder="Görev, şube veya sorumlu ara..." class="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] placeholder-[#5C4A3C]/60 focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                    </div>
+
+                    <div>
+                        <select id="branchFilter" onchange="renderApp()" class="w-full px-3 py-2 text-xs rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E] text-[#31261D] font-medium">
+                            <option value="ALL">📍 Tüm Şubeler / Lokasyonlar</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <select id="statusFilter" onchange="renderApp()" class="w-full px-3 py-2 text-xs rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E] text-[#31261D] font-medium">
+                            <option value="ALL">Tüm Durumlar (Son 1 Ay)</option>
+                            <option value="Açık">Sadece Açık Görevler</option>
+                            <option value="Devam Ediyor">Devam Edenler</option>
+                            <option value="ThisWeek">⚡ Bu Hafta (Koordinasyon)</option>
+                            <option value="Bugun">📅 Bugün Bitenler</option>
+                            <option value="Geciken">⚠️ Sadece Gecikenler</option>
+                            <option value="Tamamlandı">Tamamlananlar (Son 1 Ay)</option>
+                            <option value="Archived">📂 1 Aydan Eski Arşiv (Geçmiş)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <select id="monthFilter" onchange="renderApp()" class="w-full px-3 py-2 text-xs rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E] text-[#31261D] font-medium">
+                            <option value="ALL">Tüm Yıl (12 Ay)</option>
+                            <option value="1">Ocak</option>
+                            <option value="2">Şubat</option>
+                            <option value="3">Mart</option>
+                            <option value="4">Nisan</option>
+                            <option value="5">Mayıs</option>
+                            <option value="6">Haziran</option>
+                            <option value="7">Temmuz</option>
+                            <option value="8">Ağustos</option>
+                            <option value="9">Eylül</option>
+                            <option value="10">Ekim</option>
+                            <option value="11">Kasım</option>
+                            <option value="12">Aralık</option>
+                        </select>
+                    </div>
+
+                    <div class="flex rounded-xl border border-[#E8DFC8] overflow-hidden bg-[#FAF7F2] p-1">
+                        <button id="viewTableBtn" onclick="setViewMode('table')" class="flex-1 py-1.5 text-xs font-bold rounded-lg text-center transition-all bg-[#A6192E] text-white shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-table-list"></i> Tablo
+                        </button>
+                        <button id="viewBoardBtn" onclick="setViewMode('board')" class="flex-1 py-1.5 text-xs font-bold rounded-lg text-center transition-all text-[#5C4A3C] hover:text-[#31261D] flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-columns"></i> Kart Pano
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLO GÖRÜNÜMÜ -->
+            <div id="tableViewContainer" class="bg-white rounded-2xl shadow-sm border border-[#E8DFC8] overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-[#31261D] border-collapse">
+                        <thead class="bg-[#FAF7F2] text-[#4A3B2D] font-bold uppercase tracking-wider border-b border-[#E8DFC8]">
+                            <tr>
+                                <th class="py-3 px-3 w-12 text-center text-[#824701]">#</th>
+                                <th class="py-3 px-4 min-w-[220px]">Gündem / Sorun</th>
+                                <th class="py-3 px-3 w-40">İlgili Birim</th>
+                                <th class="py-3 px-4 min-w-[260px]">Çözüm / Aksiyon</th>
+                                <th class="py-3 px-3 w-44">Sorumlu Kişi</th>
+                                <th class="py-3 px-3 w-28 text-center">Termin</th>
+                                <th class="py-3 px-3 w-28 text-center">Durum</th>
+                                <th class="py-3 px-3 w-32 text-center no-print">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="taskTableBody" class="divide-y divide-[#E8DFC8]/50"></tbody>
+                    </table>
+                </div>
+
+                <div id="emptyState" class="hidden py-12 text-center">
+                    <div class="w-12 h-12 rounded-full bg-[#FAF7F2] text-[#824701] border border-[#E8DFC8] mx-auto flex items-center justify-center text-xl mb-3">
+                        <i class="fa-solid fa-inbox"></i>
+                    </div>
+                    <h4 class="font-bold text-[#31261D] text-sm">Hiç görev bulunamadı</h4>
+                    <p class="text-xs text-[#5C4A3C] mt-1">Filtreleri değiştirebilir veya yeni bir görev ekleyebilirsiniz.</p>
+                </div>
+            </div>
+
+            <!-- PANO (KANBAN) -->
+            <div id="boardViewContainer" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4 no-print">
+                <div class="bg-[#FAF7F2] rounded-2xl p-4 border border-[#FFBF3F]/50 flex flex-col shadow-2xs">
+                    <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#E8DFC8]">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#FFBF3F] shadow-sm"></span>
+                            <h4 class="font-extrabold text-xs uppercase tracking-wider text-[#31261D]">Açık Görevler</h4>
+                        </div>
+                        <span id="boardCountOpen" class="text-[11px] font-black bg-white text-[#31261D] px-2.5 py-0.5 rounded-full border border-[#E8DFC8] shadow-2xs">0</span>
+                    </div>
+                    <div id="boardColumnOpen" class="space-y-2.5 flex-1 overflow-y-auto max-h-[600px] pr-1"></div>
+                </div>
+
+                <div class="bg-[#FAF7F2] rounded-2xl p-4 border border-[#A6192E]/30 flex flex-col shadow-2xs">
+                    <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#E8DFC8]">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#A6192E] shadow-sm"></span>
+                            <h4 class="font-extrabold text-xs uppercase tracking-wider text-[#31261D]">Devam Edenler</h4>
+                        </div>
+                        <span id="boardCountProgress" class="text-[11px] font-black bg-white text-[#31261D] px-2.5 py-0.5 rounded-full border border-[#E8DFC8] shadow-2xs">0</span>
+                    </div>
+                    <div id="boardColumnProgress" class="space-y-2.5 flex-1 overflow-y-auto max-h-[600px] pr-1"></div>
+                </div>
+
+                <div class="bg-[#FAF7F2] rounded-2xl p-4 border border-[#1E340C]/30 flex flex-col shadow-2xs">
+                    <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#E8DFC8]">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#1E340C] shadow-sm"></span>
+                            <h4 class="font-extrabold text-xs uppercase tracking-wider text-[#31261D]">Tamamlananlar</h4>
+                        </div>
+                        <span id="boardCountCompleted" class="text-[11px] font-black bg-white text-[#1E340C] px-2.5 py-0.5 rounded-full border border-[#E8DFC8] shadow-2xs">0</span>
+                    </div>
+                    <div id="boardColumnCompleted" class="space-y-2.5 flex-1 overflow-y-auto max-h-[600px] pr-1"></div>
+                </div>
+            </div>
+
+            <!-- KRİTİK YÖNETİM NOTLARI -->
+            <div class="bg-white rounded-2xl shadow-sm border border-[#E8DFC8] p-5">
+                <div class="flex items-center justify-between mb-2.5">
+                    <h3 class="text-xs font-black text-[#31261D] uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard text-[#A6192E]"></i>
+                        Kritik Notlar & Yönetim Kararları
+                    </h3>
+                    <span class="text-[11px] text-[#824701] font-semibold no-print">Otomatik kaydedilir</span>
+                </div>
+                <textarea id="managementNotes" oninput="saveManagementNotes()" rows="3" placeholder="Örn: Araç plakaları (Ford Transit 35 CUZ 038), genel duyurular, kritik toplantı kararları..." class="w-full p-3 text-xs rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E] leading-relaxed"></textarea>
+            </div>
+
+        </div>
+
+        <!-- CAN ÇEREZ KURUMSAL FOOTER -->
+        <footer class="py-6 border-t border-[#E8DFC8] bg-[#FAF7F2] text-center text-xs text-[#5C4A3C] no-print mt-8">
+            <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="font-black text-[#31261D] text-sm font-serif">CAN ÇEREZ</span>
+                    <span class="text-[#FFBF3F] bg-[#31261D] px-2 py-0.5 rounded text-[10px] font-bold border border-[#FFBF3F]/30">1978</span>
+                    <span class="text-[#824701] font-semibold text-xs">• Adıyla Tadıyla Can'dan</span>
+                </div>
+                <p class="text-xs text-[#5C4A3C]">
+                    <strong>CAN ÇEREZ (1978)</strong> • Tüm hakları saklıdır. © 1978 - 2026
+                </p>
+            </div>
+        </footer>
+    </main>
+
+    <!-- TOPLU HATIRLATMA MAİLİ MODALI -->
+    <div id="bulkReminderModal" class="fixed inset-0 bg-[#31261D]/70 backdrop-blur-xs z-50 items-center justify-center p-4 overflow-y-auto no-print" style="display: none;">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden border border-[#E8DFC8] animate-in fade-in zoom-in duration-150 flex flex-col max-h-[88vh] my-auto">
+            <div class="bg-gradient-to-r from-[#31261D] via-[#4A161E] to-[#31261D] text-white px-6 py-4 flex items-center justify-between border-b border-[#FFBF3F]/30 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-[#A6192E] flex items-center justify-center text-[#FFBF3F] text-lg shadow-md border border-[#FFBF3F]/30">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base flex items-center gap-2">
+                            Toplu Görev Hatırlatma & Uyarı Sistemi
+                        </h3>
+                        <p class="text-xs text-[#FFBF3F]/80">CAN ÇEREZ • Tamamlanmamış görevi olan tüm personellere tek tıkla hatırlatma</p>
+                    </div>
+                </div>
+                <button onclick="closeBulkReminderModal()" class="text-stone-300 hover:text-white transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4 text-xs overflow-y-auto flex-1">
+                <!-- Özet Rozetler -->
+                <div class="grid grid-cols-3 gap-3 text-center">
+                    <div class="bg-[#FAF7F2] p-3 rounded-2xl border border-[#E8DFC8]">
+                        <span class="text-[10px] text-[#5C4A3C] uppercase font-bold">Uyarılacak Kişi</span>
+                        <h4 id="bulkModalPersonCount" class="text-lg font-black text-[#31261D] mt-0.5">0 Kişi</h4>
+                    </div>
+                    <div class="bg-[#FFFDF7] p-3 rounded-2xl border border-[#FFBF3F]/50">
+                        <span class="text-[10px] text-[#824701] uppercase font-bold">Bekleyen Görev</span>
+                        <h4 id="bulkModalOpenCount" class="text-lg font-black text-[#824701] mt-0.5">0 Görev</h4>
+                    </div>
+                    <div class="bg-rose-50/50 p-3 rounded-2xl border border-rose-200">
+                        <span class="text-[10px] text-[#A6192E] uppercase font-bold">Geciken Görev</span>
+                        <h4 id="bulkModalDelayedCount" class="text-lg font-black text-[#A6192E] mt-0.5">0 Görev</h4>
+                    </div>
+                </div>
+
+                <!-- Alıcılar Kutusu -->
+                <div>
+                    <label class="block font-bold text-[#31261D] mb-1">Alıcı E-Posta Adresleri (Otomatik Toplandı):</label>
+                    <input type="text" id="bulkRecipientsInput" class="w-full px-3 py-2 bg-[#FAF7F2] border border-[#E8DFC8] rounded-xl text-[#31261D] text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                    <p class="text-[10px] text-[#824701] mt-1">İlgili tüm çalışanların e-posta adresleri virgülle ayrılmıştır. İsterseniz ekleme/çıkarma yapabilirsiniz.</p>
+                </div>
+
+                <!-- Mail Başlığı -->
+                <div>
+                    <label class="block font-bold text-[#31261D] mb-1">E-Posta Konusu:</label>
+                    <input type="text" id="bulkSubjectInput" value="[ÖNEMLİ HATIRLATMA] CAN ÇEREZ (1978) - Tamamlanmamış & Geciken Görevler Özeti" class="w-full px-3 py-2 bg-white border border-[#E8DFC8] rounded-xl text-[#31261D] text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                </div>
+
+                <!-- Mail İçeriği Önizleme -->
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block font-bold text-[#31261D]">Oluşturulan Toplu Hatırlatma Metni:</label>
+                        <span class="text-[10px] text-[#824701] font-semibold">CAN ÇEREZ Şablonu</span>
+                    </div>
+                    <textarea id="bulkBodyPreview" rows="10" class="w-full p-3 font-mono text-[11px] rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E] leading-relaxed"></textarea>
+                </div>
+
+                <!-- Aksiyon Butonları -->
+                <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-[#E8DFC8]">
+                    <button type="button" onclick="copyBulkEmailText()" class="w-full sm:w-auto px-4 py-2 bg-[#FAF7F2] hover:bg-[#E8DFC8] text-[#31261D] rounded-xl font-bold flex items-center justify-center gap-1.5 transition-colors border border-[#E8DFC8] cursor-pointer">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Metni Kopyala</span>
+                    </button>
+                    
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
+                        <button type="button" onclick="closeBulkReminderModal()" class="px-4 py-2 text-[#5C4A3C] hover:bg-[#FAF7F2] rounded-xl font-bold cursor-pointer">Kapat</button>
+                        <button type="button" onclick="shareBulkWhatsApp()" class="px-4 py-2 bg-[#1E340C] hover:bg-[#2C4A14] text-white rounded-xl font-bold shadow-md shadow-[#1E340C]/20 border border-[#FFBF3F]/30 flex items-center gap-1.5 transition-all cursor-pointer">
+                            <i class="fa-brands fa-whatsapp text-sm text-[#FFBF3F]"></i>
+                            <span>WhatsApp ile Paylaş</span>
+                        </button>
+                        <button type="button" onclick="sendBulkMailClient()" class="px-5 py-2 bg-gradient-to-r from-[#A6192E] via-[#8C1224] to-[#824701] hover:from-[#8C1224] hover:to-[#6E3C01] text-white rounded-xl font-black shadow-md shadow-[#A6192E]/25 border border-[#FFBF3F]/30 flex items-center gap-2 transition-all cursor-pointer">
+                            <i class="fa-solid fa-paper-plane text-[#FFBF3F]"></i>
+                            <span>Gmail'de Aç ve Gönder</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HIZLI MAİL SEÇİM MODALI -->
+    <div id="quickMailPickerModal" class="fixed inset-0 bg-[#31261D]/70 backdrop-blur-xs z-50 items-center justify-center p-4 overflow-y-auto no-print" style="display: none;">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-[#E8DFC8] animate-in fade-in zoom-in duration-150 flex flex-col max-h-[88vh] my-auto">
+            <div class="bg-gradient-to-r from-[#31261D] via-[#4A161E] to-[#31261D] text-white px-6 py-4 flex items-center justify-between border-b border-[#FFBF3F]/30 shrink-0">
+                <div>
+                    <h3 class="font-bold text-base flex items-center gap-2">
+                        <i class="fa-solid fa-paper-plane text-[#FFBF3F]"></i>
+                        Hızlı Bildirim & İletişim Merkezi
+                    </h3>
+                    <p class="text-xs text-[#E5DCD0]">Kime görev durum raporu göndermek istiyorsunuz?</p>
+                </div>
+                <button onclick="closeQuickMailPickerModal()" class="text-stone-300 hover:text-white transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4 overflow-y-auto flex-1">
+                <!-- TOPLU HATIRLATMA BUTONU (EN TEPEDE) -->
+                <button onclick="closeQuickMailPickerModal(); openBulkReminderModal();" class="w-full py-3.5 px-4 bg-gradient-to-r from-[#A6192E] via-[#8C1224] to-[#824701] hover:from-[#8C1224] hover:to-[#6E3C01] text-white rounded-2xl font-black text-xs shadow-lg shadow-[#A6192E]/25 border border-[#FFBF3F]/30 flex items-center justify-center gap-2.5 transition-all hover:scale-[1.02] active:scale-95 cursor-pointer">
+                    <i class="fa-solid fa-bell text-sm text-[#FFBF3F] animate-bounce"></i>
+                    <span>📢 BEKLEYEN HERKESE TOPLU HATIRLATMA MAİLİ AT</span>
+                </button>
+
+                <div class="flex items-center gap-2 my-1">
+                    <hr class="flex-1 border-[#E8DFC8]">
+                    <span class="text-[10px] text-[#824701] uppercase font-bold">veya tek kişi seçin</span>
+                    <hr class="flex-1 border-[#E8DFC8]">
+                </div>
+
+                <div id="quickMailList" class="space-y-2 max-h-[300px] overflow-y-auto pr-1"></div>
+                <div class="pt-3 border-t border-[#E8DFC8] flex justify-end">
+                    <button onclick="closeQuickMailPickerModal()" class="px-4 py-2 bg-[#FAF7F2] hover:bg-[#E8DFC8] text-[#31261D] rounded-xl font-bold text-xs border border-[#E8DFC8] cursor-pointer">Vazgeç</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAİL GÖNDERME MODALI -->
+    <div id="emailModal" class="fixed inset-0 bg-[#31261D]/70 backdrop-blur-xs z-50 items-center justify-center p-4 overflow-y-auto no-print" style="display: none;">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full overflow-hidden border border-[#E8DFC8] animate-in fade-in zoom-in duration-150 flex flex-col max-h-[88vh] my-auto">
+            <div class="bg-gradient-to-r from-[#31261D] via-[#4A161E] to-[#31261D] text-white px-6 py-4 flex items-center justify-between border-b border-[#FFBF3F]/30 shrink-0">
+                <div>
+                    <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+                        <i class="fa-solid fa-paper-plane text-[#FFBF3F]"></i>
+                        Sorumluya Görev Raporu Maili Gönder
+                    </h3>
+                    <p id="emailModalSubtitle" class="text-[11px] text-[#E5DCD0]">CAN ÇEREZ Görev Özeti</p>
+                </div>
+                <button onclick="closeEmailModal()" class="text-stone-300 hover:text-white transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4 text-xs overflow-y-auto flex-1">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#FAF7F2] p-3 rounded-2xl border border-[#E8DFC8]">
+                    <div>
+                        <label class="block font-bold text-[#31261D] mb-1">Sorumlu Kişi:</label>
+                        <input type="text" id="emailRecipientName" readonly class="w-full px-2.5 py-1.5 bg-white border border-[#E8DFC8] rounded-xl text-[#31261D] font-bold">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-[#31261D] mb-1">Alıcı E-Posta Adresi: *</label>
+                        <input type="email" id="emailRecipientAddress" placeholder="personel@ornekfirma.com" class="w-full px-2.5 py-1.5 bg-white border border-[#E8DFC8] rounded-xl text-[#31261D] font-medium focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-black text-[#31261D] mb-2">Maile Dahil Edilecek Görevler:</label>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-rose-200 bg-rose-50/50 cursor-pointer hover:bg-rose-50 transition-colors">
+                            <input type="checkbox" id="chkIncludeDelayed" checked onchange="updateEmailPreview()" class="rounded text-[#A6192E] focus:ring-[#A6192E] w-4 h-4">
+                            <span class="font-bold text-[#A6192E]">Geciken (<span id="cntDelayed">0</span>)</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-[#FFBF3F]/50 bg-[#FFFDF7] cursor-pointer hover:bg-[#FFF6E0] transition-colors">
+                            <input type="checkbox" id="chkIncludeOpen" checked onchange="updateEmailPreview()" class="rounded text-[#824701] focus:ring-[#824701] w-4 h-4">
+                            <span class="font-bold text-[#824701]">Bekleyen (<span id="cntOpen">0</span>)</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-[#1E340C]/30 bg-[#F4F9F0] cursor-pointer hover:bg-[#E6F3DF] transition-colors">
+                            <input type="checkbox" id="chkIncludeCompleted" onchange="updateEmailPreview()" class="rounded text-[#1E340C] focus:ring-[#1E340C] w-4 h-4">
+                            <span class="font-bold text-[#1E340C]">Biten (<span id="cntCompleted">0</span>)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <textarea id="emailBodyPreview" rows="8" class="w-full p-3 font-mono text-[11px] rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E] leading-relaxed"></textarea>
+                </div>
+
+                <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-[#E8DFC8]">
+                    <button type="button" onclick="copyEmailText()" class="w-full sm:w-auto px-4 py-2 bg-[#FAF7F2] hover:bg-[#E8DFC8] text-[#31261D] rounded-xl font-bold flex items-center justify-center gap-1.5 transition-colors border border-[#E8DFC8] cursor-pointer">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Metni Kopyala</span>
+                    </button>
+                    
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
+                        <button type="button" onclick="closeEmailModal()" class="px-4 py-2 text-[#5C4A3C] hover:bg-[#FAF7F2] rounded-xl font-bold cursor-pointer">Kapat</button>
+                        <button type="button" onclick="sendWhatsAppFromModal()" class="px-4 py-2 bg-[#1E340C] hover:bg-[#2C4A14] text-white rounded-xl font-bold shadow-md shadow-[#1E340C]/20 border border-[#FFBF3F]/30 flex items-center gap-1.5 transition-all cursor-pointer">
+                            <i class="fa-brands fa-whatsapp text-sm text-[#FFBF3F]"></i>
+                            <span>WhatsApp ile Gönder</span>
+                        </button>
+                        <button type="button" onclick="sendMailClient()" class="px-5 py-2 bg-[#A6192E] hover:bg-[#8C1224] text-white rounded-xl font-black shadow-md shadow-[#A6192E]/25 border border-[#FFBF3F]/30 flex items-center gap-2 transition-all cursor-pointer">
+                            <i class="fa-solid fa-envelope text-[#FFBF3F]"></i>
+                            <span>Gmail'de Aç</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EKİP REHBERİ MODALI -->
+    <div id="teamModal" class="fixed inset-0 bg-[#31261D]/70 backdrop-blur-xs z-50 items-center justify-center p-4 overflow-y-auto no-print" style="display: none;">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden border border-[#E8DFC8] animate-in fade-in zoom-in duration-150 flex flex-col max-h-[88vh] my-auto">
+            <div class="bg-[#31261D] text-white px-6 py-4 flex items-center justify-between border-b border-[#FFBF3F]/30 shrink-0">
+                <div>
+                    <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+                        <i class="fa-solid fa-users text-[#FFBF3F]"></i>
+                        Ekip Rehberi & Sorumlu Kişi Yönetimi
+                    </h3>
+                    <p class="text-[11px] text-[#E5DCD0]">CAN ÇEREZ çalışanlarının telefon ve e-posta adreslerini buradan yönetebilirsiniz.</p>
+                </div>
+                <button onclick="closeTeamModal()" class="text-stone-300 hover:text-white transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5 text-xs overflow-y-auto flex-1">
+                <div class="bg-[#FAF7F2] p-4 sm:p-5 rounded-2xl border border-[#E8DFC8]">
+                    <h4 id="teamFormTitle" class="font-black text-[#31261D] text-xs mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-user-plus text-[#A6192E]"></i> Yeni Kişi Ekle
+                    </h4>
+                    <form id="teamMemberForm" onsubmit="handleTeamSubmit(event)" class="space-y-3">
+                        <input type="hidden" id="editPersonIndex" value="-1">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-bold text-[#31261D] mb-1">Ad Soyad *</label>
+                                <input type="text" id="personName" placeholder="Örn: Ahmet Yılmaz" required class="w-full px-3 py-2 rounded-xl border border-[#E8DFC8] bg-white text-[#31261D] focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-[#31261D] mb-1">Unvan / Rol *</label>
+                                <input type="text" id="personTitle" placeholder="Örn: Şirket Yöneticisi, Satış Sorumlusu..." required class="w-full px-3 py-2 rounded-xl border border-[#E8DFC8] bg-white text-[#31261D] focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                            <div>
+                                <label class="block font-bold text-[#31261D] mb-1">Telefon Numarası *</label>
+                                <input type="text" id="personPhone" placeholder="0532 123 45 67" required class="w-full px-3 py-2 rounded-xl border border-[#E8DFC8] bg-white text-[#31261D] focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-[#31261D] mb-1">E-Posta (Mail İçin) *</label>
+                                <input type="email" id="personEmail" placeholder="personel@ornekfirma.com" required class="w-full px-3 py-2 rounded-xl border border-[#E8DFC8] bg-white text-[#31261D] focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-[#31261D] mb-1">İlgili Birim</label>
+                                <input type="text" id="personDepartment" list="deptDatalist" placeholder="Örn: Üretim, Lojistik..." class="w-full px-3 py-2 rounded-xl border border-[#E8DFC8] bg-white text-[#31261D] focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                                <datalist id="deptDatalist"></datalist>
+                            </div>
+                            <div>
+                                <label class="block font-bold text-[#31261D] mb-1 flex items-center justify-between">
+                                    <span>Giriş PIN Kodu *</span>
+                                    <span class="text-[9px] text-[#A6192E] font-normal">Personel Şifresi</span>
+                                </label>
+                                <input type="text" id="personPin" value="1978" placeholder="1978" maxlength="6" required class="w-full px-3 py-2 rounded-xl border border-[#FFBF3F]/60 bg-[#FFFDF7] text-[#31261D] font-bold text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-[#FFBF3F]">
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-end gap-2 pt-1">
+                            <button type="button" id="cancelTeamEditBtn" onclick="resetTeamForm()" class="hidden px-3 py-1.5 text-[#5C4A3C] hover:bg-[#E8DFC8] rounded-xl font-bold cursor-pointer">Vazgeç</button>
+                            <button type="submit" id="saveTeamBtn" class="px-4 py-2 bg-[#A6192E] hover:bg-[#8C1224] text-white rounded-xl font-bold shadow-md shadow-[#A6192E]/25 border border-[#FFBF3F]/30 transition-all cursor-pointer">
+                                <i class="fa-solid fa-check text-[#FFBF3F]"></i> Kişiyi Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div>
+                    <h4 class="font-black text-[#31261D] text-xs mb-2.5 flex items-center justify-between">
+                        <span>Kayıtlı Ekip Üyeleri (<span id="teamTotalCount">0</span>)</span>
+                    </h4>
+                    <div id="teamCardsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GÖREV EKLE / DÜZENLE MODALI -->
+    <div id="taskModal" class="fixed inset-0 bg-[#31261D]/70 backdrop-blur-xs z-50 items-center justify-center p-4 overflow-y-auto no-print" style="display: none;">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-[#E8DFC8] animate-in fade-in zoom-in duration-150 flex flex-col max-h-[88vh] my-auto">
+            <div class="bg-[#31261D] text-white px-6 py-4 flex items-center justify-between border-b border-[#FFBF3F]/30 shrink-0">
+                <h3 id="modalTitle" class="font-bold text-sm sm:text-base flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-[#FFBF3F]"></i>
+                    Yeni Görev / Aksiyon Girişi
+                </h3>
+                <button onclick="closeTaskModal()" class="text-stone-300 hover:text-white transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="taskForm" onsubmit="handleTaskSubmit(event)" class="p-6 space-y-4 text-xs overflow-y-auto flex-1">
+                <input type="hidden" id="editTaskId">
+
+                <div>
+                    <label class="block font-bold text-[#31261D] mb-1">Gündem / Sorun *</label>
+                    <input type="text" id="taskTitle" placeholder="Örn: 3. Mağaza açılması, Reçete oluşumu..." required class="w-full px-3 py-2 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-[#31261D] mb-1 flex items-center justify-between">
+                            <span><i class="fa-solid fa-briefcase text-[#824701] mr-1"></i>İlgili Birim *</span>
+                            <span class="flex items-center gap-1">
+                                <button type="button" onclick="openBranchDeptModal('departments')" class="text-[10px] text-[#A6192E] hover:underline font-bold flex items-center gap-0.5 cursor-pointer"><i class="fa-solid fa-gear text-[9px]"></i> Yönet</button>
+                                <span id="autoDeptBadge" class="hidden text-[10px] text-emerald-700 font-bold bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded"><i class="fa-solid fa-wand-magic-sparkles text-[9px]"></i> Oto</span>
+                            </span>
+                        </label>
+                        <select id="taskDepartment" onchange="handleDepartmentSelectChange(this)" required class="w-full px-3 py-2 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] font-medium focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                            <!-- Dinamik olarak refreshBranchAndDepartmentSelects() tarafından doldurulacak -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-[#31261D] mb-1">Öncelik Derecesi</label>
+                        <select id="taskPriority" class="w-full px-3 py-2 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] font-medium focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                            <option value="Normal">Normal</option>
+                            <option value="Yüksek">Yüksek</option>
+                            <option value="Kritik">Kritik / Acil</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-[#31261D] mb-1 flex items-center justify-between">
+                            <span><i class="fa-solid fa-location-dot text-[#A6192E] mr-1"></i>Şube / Lokasyon *</span>
+                            <button type="button" onclick="openBranchDeptModal('branches')" class="text-[10px] text-[#A6192E] hover:underline font-bold flex items-center gap-0.5 cursor-pointer"><i class="fa-solid fa-gear text-[9px]"></i> Yönet</button>
+                        </label>
+                        <select id="taskBranch" onchange="handleBranchSelectChange(this)" class="w-full px-3 py-2 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] font-medium focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                            <!-- Dinamik olarak refreshBranchAndDepartmentSelects() tarafından doldurulacak -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-[#31261D] mb-1">
+                            <i class="fa-solid fa-arrows-rotate text-blue-600 mr-1"></i>Tekrarlama / Rutin
+                        </label>
+                        <select id="taskRecurrence" class="w-full px-3 py-2 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] font-medium focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                            <option value="none">Tek Seferlik (Rutin Değil)</option>
+                            <option value="daily">🔄 Günlük Rutin (Her Gün)</option>
+                            <option value="weekly">🔄 Haftalık Rutin (Her Hafta)</option>
+                            <option value="monthly">🔄 Aylık Rutin (Her Ay)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-[#31261D] mb-1">Çözüm / Aksiyon Planı *</label>
+                    <textarea id="taskAction" rows="2" placeholder="Yapılacak somut işi yazın..." required class="w-full px-3 py-2 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E] leading-relaxed"></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-[#31261D] mb-1 flex items-center justify-between">
+                            <span>Sorumlu Kişi *</span>
+                            <span class="text-[10px] text-[#A6192E] font-semibold">Rehberden seçilir</span>
+                        </label>
+                        <input type="text" id="taskOwner" list="teamDatalist" oninput="onTaskOwnerChanged()" onchange="onTaskOwnerChanged()" placeholder="Örn: Ahmet Yılmaz..." required class="w-full px-3 py-2 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                        <datalist id="teamDatalist"></datalist>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-[#31261D] mb-1">Termin Tarihi *</label>
+                        <input type="date" id="taskDueDate" required class="w-full px-3 py-2 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-[#31261D] mb-1">Durum</label>
+                    <select id="taskStatus" class="w-full px-3 py-2 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] font-bold focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                        <option value="Açık">Açık</option>
+                        <option value="Devam Ediyor">Devam Ediyor</option>
+                        <option value="Tamamlandı">Tamamlandı</option>
+                    </select>
+                </div>
+
+                <!-- Otomatik Mail Bildirimi Checkbox'ı -->
+                <div class="bg-[#FAF7F2] border border-[#FFBF3F]/50 rounded-2xl p-3 flex items-start gap-2.5">
+                    <input type="checkbox" id="taskSendEmailNotification" checked class="mt-0.5 rounded text-[#A6192E] focus:ring-[#A6192E] h-4 w-4 cursor-pointer">
+                    <label for="taskSendEmailNotification" class="cursor-pointer select-none">
+                        <span class="font-bold text-[#31261D] text-xs block flex items-center gap-1.5">
+                            <i class="fa-solid fa-paper-plane text-[#A6192E]"></i>
+                            Sorumlu kişiye otomatik görev atama maili aç
+                        </span>
+                        <span class="text-[11px] text-[#5C4A3C] mt-0.5 block leading-relaxed">
+                            Kaydettiğiniz an personelin e-posta adresine görev detayları (termin, aksiyon, öncelik) hazır olarak açılır.
+                        </span>
+                    </label>
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-2 border-t border-[#E8DFC8]">
+                    <button type="button" onclick="closeTaskModal()" class="px-4 py-2 rounded-xl text-[#5C4A3C] hover:bg-[#FAF7F2] font-bold cursor-pointer">İptal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-[#A6192E] hover:bg-[#8C1224] text-white font-black shadow-md shadow-[#A6192E]/25 border border-[#FFBF3F]/30 cursor-pointer">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- GÖREV NOTLARI VE YORUM MODALI -->
+    <div id="taskCommentsModal" class="fixed inset-0 bg-[#31261D]/70 backdrop-blur-xs z-50 items-center justify-center p-4 overflow-y-auto no-print" style="display: none;">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-[#E8DFC8] animate-in fade-in zoom-in duration-150 flex flex-col max-h-[90vh]">
+            <!-- Header -->
+            <div class="bg-[#31261D] text-white px-6 py-4 flex items-center justify-between border-b border-[#FFBF3F]/30 shrink-0">
+                <div class="min-w-0 pr-3">
+                    <h3 class="font-bold text-sm sm:text-base flex items-center gap-2 truncate">
+                        <i class="fa-solid fa-comments text-[#FFBF3F]"></i>
+                        <span id="commentModalTaskTitle" class="truncate">Görev Notları & Durum</span>
+                    </h3>
+                    <p id="commentModalTaskSub" class="text-[11px] text-[#E8DFC8] mt-0.5 truncate"></p>
+                </div>
+                <button onclick="closeTaskCommentsModal()" class="text-stone-300 hover:text-white transition-colors cursor-pointer shrink-0">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Comments List Body (scrollable) -->
+            <div id="commentModalList" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3 bg-[#FAF7F2] min-h-[220px] max-h-[420px]">
+                <!-- Dinamik Notlar -->
+            </div>
+
+            <!-- Footer: Add Comment Form -->
+            <form onsubmit="submitTaskComment(event)" class="p-3 sm:p-4 bg-white border-t border-[#E8DFC8] flex items-center gap-2 shrink-0">
+                <input type="hidden" id="commentModalTaskId">
+                <input type="text" id="commentModalInput" placeholder="Durum notu veya mesaj yazın..." required autocomplete="off" class="flex-1 px-3.5 py-2.5 text-xs rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                <button type="submit" class="px-4 py-2.5 bg-[#A6192E] hover:bg-[#8C1224] text-white font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1.5 shrink-0">
+                    <span>Gönder</span>
+                    <i class="fa-solid fa-paper-plane text-[11px]"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- AYARLAR & YEDEKLEME MODALI -->
+    <div id="settingsModal" class="fixed inset-0 bg-[#31261D]/70 backdrop-blur-xs z-50 items-center justify-center p-4 overflow-y-auto no-print" style="display: none;">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-[#E8DFC8] flex flex-col max-h-[88vh] my-auto">
+            <div class="bg-[#31261D] text-white px-5 py-3.5 flex items-center justify-between border-b border-[#FFBF3F]/30 shrink-0">
+                <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-[#FFBF3F]"></i>
+                    <span>Yönetici Ayarları & Yedekleme</span>
+                </h3>
+                <button type="button" onclick="closeSettingsModal()" title="Kapat (ESC)" class="w-8 h-8 rounded-lg bg-[#46372A] hover:bg-[#A6192E] text-white flex items-center justify-center transition-colors cursor-pointer shrink-0">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-xs text-[#31261D] overflow-y-auto flex-1">
+                <div class="space-y-2">
+                    <button onclick="exportBackup()" class="w-full py-2.5 px-4 bg-[#FAF7F2] hover:bg-[#E8DFC8] text-[#31261D] rounded-xl font-bold flex items-center justify-center gap-2 transition-colors border border-[#E8DFC8] cursor-pointer">
+                        <i class="fa-solid fa-download text-[#824701]"></i>
+                        Verileri Bilgisayara İndir (Yedek Al - JSON)
+                    </button>
+                    <button onclick="exportToExcelCSV()" class="w-full py-2.5 px-4 bg-[#F4F9F0] hover:bg-[#E6F3DF] text-[#1E340C] border border-[#1E340C]/30 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                        <i class="fa-solid fa-file-excel text-[#1E340C]"></i>
+                        Excel / Tablo Olarak İndir (.CSV)
+                    </button>
+                    <label class="w-full py-2.5 px-4 bg-[#FAF7F2] hover:bg-[#E8DFC8] text-[#31261D] rounded-xl font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer text-center block border border-[#E8DFC8]">
+                        <i class="fa-solid fa-upload text-[#A6192E]"></i>
+                        Yedekten Geri Yükle (.json Seç)
+                        <input type="file" id="importFileInput" accept=".json" onchange="importBackup(event)" class="hidden">
+                    </label>
+                </div>
+
+                <div class="bg-[#FAF7F2] border border-[#E8DFC8] rounded-2xl p-3 text-[#31261D] text-[11px] space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-arrows-rotate text-[#A6192E]"></i> Veri Eşitleme:</span>
+                        <button onclick="syncWithServer(true)" class="px-2.5 py-1 bg-[#A6192E] hover:bg-[#8C1224] text-white font-bold rounded-lg text-[10px] transition-colors flex items-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-rotate"></i> Şimdi Yenile
+                        </button>
+                    </div>
+                    <p class="text-[#5C4A3C] text-[10px]">
+                        Diğer cihazlardan yapılan yeni görev ve güncellemeleri anında çekmek için tıklayabilirsiniz.
+                    </p>
+                </div>
+
+                <div class="bg-[#FFFDF7] border border-[#FFBF3F]/40 rounded-2xl p-3 text-[#824701] text-[11px] space-y-1">
+                    <p class="font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-hard-drive text-[#824701]"></i>
+                        Yerel (Local) Depolama:
+                    </p>
+                    <p class="text-[#5C4A3C]">
+                        Verileriniz hem tarayıcınızın yerel hafızasında hem de bulutta saklanır. İsterseniz tek tıkla bilgisayarınıza indirebilir veya <strong>Sirket_Sunucusunu_Baslat.bat</strong> ile sadece şirket bilgisayarınızda tutabilirsiniz.
+                    </p>
+                </div>
+
+                <!-- 7/24 SUPABASE BULUT VERİTABANI BAĞLANTISI -->
+                <div class="bg-[#FAF7F2] border border-[#E8DFC8] rounded-2xl p-3.5 text-[#31261D] text-xs space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold flex items-center gap-1.5 text-xs text-[#31261D]">
+                            <i class="fa-solid fa-cloud text-[#1E340C]"></i> 7/24 Supabase Bulut Veritabanı
+                        </span>
+                        <span id="supabaseStatusPill" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-stone-200 text-stone-600">Bağlı Değil</span>
+                    </div>
+                    <p class="text-[#5C4A3C] text-[10px] leading-relaxed">
+                        Verilerinizi GitHub'da açıkta tutmadan, sadece bu cihazın hafızasından doğrudan kendi güvenli Supabase bulutunuza bağlayabilirsiniz.
+                    </p>
+                    <div class="space-y-2 pt-1">
+                        <div>
+                            <label class="block font-bold text-[10px] text-[#31261D] mb-1">Supabase Project URL</label>
+                            <input type="text" id="supabaseUrlInput" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3 py-1.5 text-xs rounded-xl border border-[#E8DFC8] bg-white text-[#31261D] font-mono focus:outline-none focus:border-[#A6192E]">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-[10px] text-[#31261D] mb-1">Supabase Anon Public Key</label>
+                            <input type="password" id="supabaseKeyInput" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3 py-1.5 text-xs rounded-xl border border-[#E8DFC8] bg-white text-[#31261D] font-mono focus:outline-none focus:border-[#A6192E]">
+                        </div>
+                        <div class="flex items-center gap-2 pt-1">
+                            <button type="button" onclick="saveAndTestSupabaseConfig()" class="flex-1 py-2 px-3 bg-[#1E340C] hover:bg-[#2C4A14] text-white rounded-xl font-bold transition-all text-[11px] flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-95">
+                                <i class="fa-solid fa-plug text-[#FFBF3F]"></i> Bağlan & Kaydet
+                            </button>
+                            <button type="button" onclick="copyStaffSetupLink()" title="Personel cihazlarının tek tıkla bağlanması için güvenli kurulum linkini kopyala" class="py-2 px-3 bg-[#FAF7F2] hover:bg-[#E8DFC8] text-[#31261D] rounded-xl font-bold transition-all text-[11px] border border-[#E8DFC8] flex items-center justify-center gap-1 cursor-pointer">
+                                <i class="fa-solid fa-share-nodes text-[#824701]"></i> Personel Linki
+                            </button>
+                            <button type="button" onclick="disconnectSupabase()" title="Bulut bağlantısını kaldır ve yerel moda dön" class="py-2 px-2 bg-rose-50 hover:bg-rose-100 text-[#A6192E] rounded-xl font-bold transition-all text-[11px] border border-rose-200 flex items-center justify-center cursor-pointer">
+                                <i class="fa-solid fa-unlink"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- YÖNETİCİ ŞİFRE AYARI -->
+                <div class="bg-[#FAF7F2] border border-[#E8DFC8] rounded-2xl p-3 text-[#31261D] text-[11px] space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold flex items-center gap-1.5 text-[#31261D]">
+                            <i class="fa-solid fa-key text-[#A6192E]"></i> Yönetici Giriş Şifresi
+                        </span>
+                        <button onclick="openChangePasswordModal()" class="px-2.5 py-1 bg-[#31261D] hover:bg-[#46372A] text-[#FFBF3F] font-bold rounded-lg text-[10px] transition-colors border border-[#FFBF3F]/30 cursor-pointer">
+                            Şifreyi Değiştir
+                        </button>
+                    </div>
+                    <p class="text-[#5C4A3C] text-[10px]">
+                        Yönetici paneli kilit şifresini buradan güncelleyebilirsiniz. 
+                    </p>
+                </div>
+
+                <!-- YÖNETİCİ İLETİŞİM & WHATSAPP / MAİL HATTI -->
+                <div class="bg-[#FAF7F2] border border-[#E8DFC8] rounded-2xl p-3.5 text-[#31261D] text-xs space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold flex items-center gap-1.5 text-xs text-[#31261D]">
+                            <i class="fa-brands fa-whatsapp text-emerald-600"></i> Yönetici WhatsApp & Bildirim Hattı
+                        </span>
+                        <span class="text-[9px] bg-emerald-50 text-emerald-800 font-bold px-2 py-0.5 rounded-full border border-emerald-200">Personel İletişimi</span>
+                    </div>
+                    <p class="text-[#5C4A3C] text-[10px] leading-relaxed">
+                        Personeller görev ekranından "WhatsApp ile Bildir" veya "Gmail Gönder" dediğinde mesajların gideceği telefon numaranız ve e-postanız:
+                    </p>
+                    <div class="grid grid-cols-2 gap-2 pt-0.5">
+                        <div>
+                            <label class="block font-bold text-[10px] text-[#31261D] mb-0.5">WhatsApp Numarası</label>
+                            <input type="text" id="settingManagerPhone" placeholder="Örn: 05551234567" oninput="saveManagerContactSettings()"
+                                   class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-[#E8DFC8] bg-white text-[#31261D] font-mono focus:outline-none focus:border-[#1E340C]">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-[10px] text-[#31261D] mb-0.5">Yönetici E-Postası</label>
+                            <input type="email" id="settingManagerEmail" placeholder="yonetim@ornekfirma.com" oninput="saveManagerContactSettings()"
+                                   class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-[#E8DFC8] bg-white text-[#31261D] font-mono focus:outline-none focus:border-[#1E340C]">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KURUMSAL ÖZEL ALAN ADI (DOMAIN) REHBERİ -->
+                <div class="bg-[#FAF7F2] border border-[#E8DFC8] rounded-2xl p-3.5 text-[#31261D] text-xs space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold flex items-center gap-1.5 text-xs text-[#31261D]">
+                            <i class="fa-solid fa-globe text-[#1E340C]"></i> Kurumsal Özel Alan Adı (Domain)
+                        </span>
+                        <span class="text-[9px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full border border-emerald-300">Prestij Hamlesi</span>
+                    </div>
+                    <p class="text-[#5C4A3C] text-[10px] leading-relaxed">
+                        Sistemi <code class="bg-white px-1.5 py-0.5 rounded border border-stone-300 text-[#31261D] font-mono">demo-portal.ornekfirma.com</code> yerine doğrudan kendi adresiniz olan <strong class="text-[#A6192E]">portal.ornekfirma.com</strong> veya <strong class="text-[#A6192E]">takip.ornekfirma.com</strong> adresine bağlayabilirsiniz.
+                    </p>
+                    <div class="bg-white p-2.5 rounded-xl border border-[#E8DFC8] space-y-1 font-mono text-[10px]">
+                        <div class="flex justify-between items-center text-stone-500 font-sans text-[9px] uppercase font-bold border-b pb-1">
+                            <span>DNS CNAME Kaydı:</span>
+                            <button type="button" onclick="copyDnsRecordInfo()" class="text-[#A6192E] font-bold hover:underline cursor-pointer">Kopyala 📋</button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1 text-[#31261D] pt-0.5">
+                            <div><strong>Tür:</strong> CNAME</div>
+                            <div><strong>Ad:</strong> portal</div>
+                            <div class="truncate"><strong>Hedef:</strong> demo-portal.ornekfirma.com</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-[#E8DFC8]">
+                    <button onclick="clearAllSystemData()" class="w-full py-2 px-4 text-[#A6192E] hover:bg-rose-50 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                        <i class="fa-solid fa-trash-can"></i>
+                        Tüm Verileri Sıfırla (Temiz Sayfa Aç)
+                    </button>
+                </div>
+            </div>
+            <!-- Sabit Alt Kapatma Çubuğu -->
+            <div class="bg-[#FAF7F2] px-5 py-3 border-t border-[#E8DFC8] flex items-center justify-between shrink-0">
+                <span class="text-[11px] text-[#7A6A5C] font-medium">Dışarıya veya ESC tuşuna basarak da kapatabilirsiniz</span>
+                <button type="button" onclick="closeSettingsModal()" class="px-5 py-2 bg-[#31261D] hover:bg-[#A6192E] text-[#FFBF3F] hover:text-white font-bold rounded-xl text-xs transition-colors cursor-pointer shrink-0 shadow-xs">
+                    Kapat
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- YÖNETİCİ ŞİFRE DEĞİŞTİRME MODALI -->
+    <div id="changePasswordModal" class="fixed inset-0 bg-[#31261D]/75 backdrop-blur-xs z-50 items-center justify-center p-4 overflow-y-auto no-print" style="display: none;">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-[#E8DFC8] animate-in fade-in zoom-in duration-150 flex flex-col max-h-[88vh] my-auto">
+            <div class="bg-[#31261D] text-white px-6 py-4 flex items-center justify-between border-b border-[#FFBF3F]/30 shrink-0">
+                <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+                    <i class="fa-solid fa-key text-[#FFBF3F]"></i>
+                    CAN ÇEREZ • Yönetici Şifresini Değiştir
+                </h3>
+                <button onclick="closeChangePasswordModal()" class="text-stone-300 hover:text-white transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAdminPasswordChange(event)" class="p-6 space-y-4 text-xs text-[#31261D]">
+                <div>
+                    <label class="block font-bold text-[#31261D] text-xs mb-1">Mevcut Yönetici Şifreniz *</label>
+                    <input type="password" id="modalCurrentPass" placeholder="Mevcut şifreniz " required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                </div>
+                <div>
+                    <label class="block font-bold text-[#31261D] text-xs mb-1">Yeni Yönetici Şifreniz * (En az 4 karakter)</label>
+                    <input type="password" id="modalNewPass" placeholder="Yeni güçlü şifreniz..." required minlength="4"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                </div>
+                <div>
+                    <label class="block font-bold text-[#31261D] text-xs mb-1">Yeni Şifrenizi Tekrar Yazın *</label>
+                    <input type="password" id="modalNewPassConfirm" placeholder="Yeni şifrenizi doğrulayın..." required minlength="4"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                </div>
+
+                <div id="modalPassError" class="hidden text-xs text-[#A6192E] font-bold bg-rose-50 border border-rose-200 p-2.5 rounded-xl">
+                    <i class="fa-solid fa-triangle-exclamation mr-1"></i> <span id="modalPassErrorText">Hata</span>
+                </div>
+                <div id="modalPassSuccess" class="hidden text-xs text-emerald-800 font-bold bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl">
+                    <i class="fa-solid fa-circle-check mr-1 text-emerald-600"></i> Şifreniz başarıyla güncellendi ve tüm cihazlara eşitlendi!
+                </div>
+
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="button" onclick="closeChangePasswordModal()" class="flex-1 py-2.5 bg-[#46372A] hover:bg-[#574434] text-[#E5DCD0] rounded-xl font-bold transition-colors cursor-pointer text-center">
+                        Vazgeç
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 bg-gradient-to-r from-[#A6192E] to-[#8C1224] hover:from-[#B81D33] hover:to-[#A6192E] text-white rounded-xl font-extrabold shadow-md shadow-[#A6192E]/30 border border-[#FFBF3F]/30 transition-all cursor-pointer active:scale-95">
+                        <i class="fa-solid fa-check text-[#FFBF3F] mr-1"></i> Kaydet & Eşitle
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ŞUBE VE BİRİM YÖNETİM MERKEZİ MODALI -->
+    <div id="branchDeptModal" class="fixed inset-0 bg-[#31261D]/75 backdrop-blur-xs z-50 items-center justify-center p-4 overflow-y-auto no-print" style="display: none;">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full overflow-hidden border border-[#E8DFC8] animate-in fade-in zoom-in duration-150 flex flex-col max-h-[88vh] my-auto">
+            <!-- Modal Başlık -->
+            <div class="bg-[#31261D] text-white px-6 py-4 flex items-center justify-between border-b border-[#FFBF3F]/30 shrink-0">
+                <div>
+                    <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+                        <i class="fa-solid fa-building-circle-gear text-[#FFBF3F]"></i>
+                        <span>Şube & Birim Yönetim Merkezi</span>
+                    </h3>
+                    <p class="text-[11px] text-[#E5DCD0]">CAN ÇEREZ şubelerini ve fabrika birimlerini buradan ekleyip çıkarabilirsiniz.</p>
+                </div>
+                <button type="button" onclick="closeBranchDeptModal()" class="text-stone-300 hover:text-white transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Tab Butonları -->
+            <div class="flex border-b border-[#E8DFC8] bg-[#FAF7F2] p-1.5 gap-2">
+                <button type="button" id="tabBtnBranches" onclick="switchBranchDeptTab('branches')" class="flex-1 py-2 px-3 text-xs font-black rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 bg-white text-[#A6192E] shadow-xs border border-[#E8DFC8]">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span>Şubeler & Lokasyonlar</span>
+                    <span id="branchTabCount" class="bg-[#A6192E] text-white text-[10px] px-2 py-0.2 rounded-full">0</span>
+                </button>
+                <button type="button" id="tabBtnDepartments" onclick="switchBranchDeptTab('departments')" class="flex-1 py-2 px-3 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 text-[#5C4A3C] hover:text-[#31261D] hover:bg-white/60">
+                    <i class="fa-solid fa-briefcase"></i>
+                    <span>Fabrika & Birimler</span>
+                    <span id="deptTabCount" class="bg-stone-300 text-[#31261D] text-[10px] px-2 py-0.2 rounded-full">0</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: ŞUBELER -->
+            <div id="tabContentBranches" class="p-5 space-y-4 text-xs">
+                <!-- Yeni Şube Ekleme Formu -->
+                <form onsubmit="handleAddNewBranch(event)" class="flex gap-2">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-location-dot absolute left-3 top-1/2 -translate-y-1/2 text-[#A6192E]"></i>
+                        <input type="text" id="newBranchInput" placeholder="Yeni şube adı (Örn: Karşıyaka - Çarşı)..." required class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] font-medium focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                    </div>
+                    <button type="submit" class="px-4 py-2.5 bg-[#A6192E] hover:bg-[#8C1224] text-white font-black rounded-xl transition-all shadow-md shadow-[#A6192E]/20 flex items-center gap-1.5 cursor-pointer shrink-0 active:scale-95">
+                        <i class="fa-solid fa-plus text-[#FFBF3F]"></i>
+                        <span>Şube Ekle</span>
+                    </button>
+                </form>
+
+                <!-- Şube Listesi -->
+                <div class="border border-[#E8DFC8] rounded-2xl overflow-hidden bg-white">
+                    <div class="bg-[#FAF7F2] px-4 py-2 border-b border-[#E8DFC8] flex items-center justify-between text-[11px] font-bold text-[#5C4A3C]">
+                        <span>Kayıtlı Şube / Lokasyon</span>
+                        <span>İşlem</span>
+                    </div>
+                    <div id="branchItemsList" class="divide-y divide-[#E8DFC8] max-h-72 overflow-y-auto">
+                        <!-- renderBranchModalList() tarafından doldurulacak -->
+                    </div>
+                </div>
+                <p class="text-[11px] text-[#7A6A5C] italic flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info text-[#A6192E]"></i>
+                    Bir şubeyi sildiğinizde eski görev kayıtları korunur, yalnızca yeni görev seçimlerinden kaldırılır.
+                </p>
+            </div>
+
+            <!-- TAB 2: DEPARTMANLAR / BİRİMLER -->
+            <div id="tabContentDepartments" class="hidden p-5 space-y-4 text-xs">
+                <!-- Yeni Birim Ekleme Formu -->
+                <form onsubmit="handleAddNewDept(event)" class="flex gap-2">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-briefcase absolute left-3 top-1/2 -translate-y-1/2 text-[#824701]"></i>
+                        <input type="text" id="newDeptInput" placeholder="Yeni birim adı (Örn: Ar-Ge & Ürün Geliştirme)..." required class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] font-medium focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                    </div>
+                    <button type="submit" class="px-4 py-2.5 bg-[#1E340C] hover:bg-[#2C4A14] text-[#FFBF3F] font-black rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer shrink-0 active:scale-95">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Birim Ekle</span>
+                    </button>
+                </form>
+
+                <!-- Birim Listesi -->
+                <div class="border border-[#E8DFC8] rounded-2xl overflow-hidden bg-white">
+                    <div class="bg-[#FAF7F2] px-4 py-2 border-b border-[#E8DFC8] flex items-center justify-between text-[11px] font-bold text-[#5C4A3C]">
+                        <span>Kayıtlı Fabrika & Birim</span>
+                        <span>İşlem</span>
+                    </div>
+                    <div id="deptItemsList" class="divide-y divide-[#E8DFC8] max-h-72 overflow-y-auto">
+                        <!-- renderDeptModalList() tarafından doldurulacak -->
+                    </div>
+                </div>
+                <p class="text-[11px] text-[#7A6A5C] italic flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info text-[#1E340C]"></i>
+                    Birimler görev formundaki "İlgili Birim" açılır menüsünde ve personel atamalarında kullanılır.
+                </p>
+            </div>
+
+            <!-- Modal Alt Bilgi & Kapat -->
+            <div class="bg-[#FAF7F2] px-6 py-3 border-t border-[#E8DFC8] flex items-center justify-between">
+                <span class="text-[11px] text-[#7A6A5C]">
+                    <i class="fa-solid fa-cloud-arrow-up text-emerald-600 mr-1"></i>Değişiklikler anında 7/24 buluta kaydedilir
+                </span>
+                <button type="button" onclick="closeBranchDeptModal()" class="px-4 py-2 bg-[#31261D] hover:bg-[#46372A] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer">
+                    Tamamla & Kapat
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ŞUBE HIZLI GİRİŞ QR KODLARI MODALI -->
+    <div id="branchQrModal" class="fixed inset-0 bg-[#31261D]/75 backdrop-blur-xs z-50 items-center justify-center p-4 overflow-y-auto no-print" style="display: none;">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden border border-[#E8DFC8] animate-in fade-in zoom-in duration-150 flex flex-col max-h-[88vh] my-auto">
+            <div class="bg-[#31261D] text-white px-6 py-4 flex items-center justify-between border-b border-[#FFBF3F]/30 shrink-0">
+                <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+                    <i class="fa-solid fa-qrcode text-[#FFBF3F]"></i>
+                    Şube Kasa QR Kartı
+                </h3>
+                <button onclick="closeBranchQrModal()" class="text-stone-300 hover:text-white transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-xs text-[#31261D] overflow-y-auto flex-1">
+                <div>
+                    <label class="block font-bold text-[#31261D] text-xs mb-1">Şube / Lokasyon Seçiniz:</label>
+                    <select id="branchQrSelect" onchange="updateBranchQrDisplay()" class="w-full px-3 py-2 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] font-bold text-xs focus:ring-2 focus:ring-[#A6192E]/20">
+                        <option value="Alsancak Şubesi">Alsancak Şubesi</option>
+                        <option value="Karşıyaka Şubesi">Karşıyaka Şubesi</option>
+                        <option value="Bornova Şubesi">Bornova Şubesi</option>
+                        <option value="Göztepe Şubesi">Göztepe Şubesi</option>
+                        <option value="Kavurma & Üretim Tesisi">Kavurma & Üretim Tesisi</option>
+                        <option value="Merkez Depo & Lojistik">Merkez Depo & Lojistik</option>
+                        <option value="Merkez / Genel">Merkez / Genel</option>
+                    </select>
+                </div>
+
+                <!-- YAZDIRILABİLİR KASA ÇIKARTMASI -->
+                <div id="qrPrintArea" class="bg-[#FFFDF7] p-5 rounded-2xl border-2 border-dashed border-[#FFBF3F] text-center space-y-2.5">
+                    <div class="flex items-center justify-center gap-2">
+                        <img src="logo.svg" alt="Can Çerez" class="h-7 w-auto object-contain">
+                    </div>
+                    <div>
+                        <h4 id="qrCardBranchTitle" class="text-sm font-black text-[#A6192E] font-serif">Alsancak Şubesi</h4>
+                        <p class="text-[10px] text-[#5C4A3C] font-semibold">Personel Görev & Aksiyon Paneli</p>
+                    </div>
+
+                    <div class="bg-white p-3 rounded-2xl inline-block shadow-md border border-[#E8DFC8]">
+                        <img id="qrCardImage" src="" alt="QR Kod" class="w-36 h-36 mx-auto object-contain">
+                    </div>
+
+                    <p class="text-[10px] text-[#31261D] font-extrabold flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-camera text-[#A6192E]"></i>
+                        <span>Telefon kameranızla okutunuz</span>
+                    </p>
+                    <p id="qrCardUrlText" class="text-[9px] font-mono text-stone-500 break-all select-all"></p>
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <button onclick="copyBranchQrLink()" class="flex-1 py-2 px-3 bg-[#FAF7F2] hover:bg-[#EFE8DD] text-[#31261D] font-bold rounded-xl border border-[#E8DFC8] flex items-center justify-center gap-1.5 transition-colors cursor-pointer text-xs">
+                        <i class="fa-regular fa-copy text-xs"></i>
+                        <span>Linki Kopyala</span>
+                    </button>
+                    <button onclick="printBranchQrCard()" class="flex-1 py-2 px-3 bg-[#1E340C] hover:bg-[#2C4A14] text-[#FFBF3F] font-bold rounded-xl shadow-md border border-[#FFBF3F]/30 flex items-center justify-center gap-1.5 transition-all cursor-pointer text-xs">
+                        <i class="fa-solid fa-print text-xs"></i>
+                        <span>Yazdır / İndir</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BİLDİRİM YÖNETİM & GERİ ÇEKME MODALI -->
+    <div id="notificationModal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-[9999] items-center justify-center p-4 overflow-y-auto no-print" style="display: none;">
+        <div class="bg-[#FAF7F2] rounded-3xl max-w-md w-full shadow-2xl border border-[#E8DFC8] overflow-hidden animate-in fade-in zoom-in duration-150 flex flex-col max-h-[88vh] my-auto">
+            <!-- Modal Başlığı -->
+            <div class="bg-[#31261D] text-white px-5 py-4 flex items-center justify-between border-b border-[#FFBF3F]/30 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-[#46372A] text-[#FFBF3F] flex items-center justify-center text-base border border-[#FFBF3F]/30 shadow-xs">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm sm:text-base font-serif">Bildirim Ayarları & İzinleri</h3>
+                        <p class="text-[11px] text-[#E5DCD0]">CAN ÇEREZ (1978) • Anlık Görev Uyarıları</p>
+                    </div>
+                </div>
+                <button onclick="closeNotificationModal()" class="w-8 h-8 rounded-lg bg-[#46372A] hover:bg-[#574434] text-stone-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 text-xs text-[#31261D] overflow-y-auto flex-1">
+                <!-- DURUM KARTI (DİNAMİK) -->
+                <div id="notifStatusCard" class="p-4 rounded-2xl border transition-all"></div>
+
+                <!-- BİLDİRİMİ GERİ ÇEKME / AÇMA BUTONLARI (DİNAMİK) -->
+                <div id="notifActionButtons" class="space-y-2"></div>
+
+                <!-- İZİN ENGELİ REHBERİ (İzin verilmediğinde görünür) -->
+                <div id="notifPermissionGuide" class="hidden bg-amber-50/90 border border-amber-200 rounded-2xl p-4 space-y-2.5 text-amber-950">
+                    <div class="flex items-center gap-2 font-black text-amber-900">
+                        <i class="fa-solid fa-circle-exclamation text-amber-600 text-sm"></i>
+                        <span>Tarayıcınız İzin Vermiyorsa Ne Yapmalısınız?</span>
+                    </div>
+                    <p class="text-stone-700 leading-relaxed text-[11px]">
+                        Tarayıcınızda veya telefonunuzda bildirim izni daha önce <strong>engellenmiş</strong> olduğu için web siteleri doğrudan izin isteyemez. Kilidi açmak için:
+                    </p>
+                    <div class="space-y-2 bg-white/90 p-3 rounded-xl border border-amber-200/70 font-medium text-[11px]">
+                        <div class="flex items-start gap-2">
+                            <span class="w-5 h-5 rounded-full bg-[#A6192E] text-white flex items-center justify-center text-[10px] font-black shrink-0">1</span>
+                            <span>Adres çubuğundaki (en soldaki) <strong>kilit simgesine (🔒)</strong> veya site ayarları simgesine tıklayın.</span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <span class="w-5 h-5 rounded-full bg-[#A6192E] text-white flex items-center justify-center text-[10px] font-black shrink-0">2</span>
+                            <span><strong>"Bildirimler"</strong> (Notifications) seçeneğini bulup <strong>"İzin Ver"</strong> (Allow) yapın.</span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <span class="w-5 h-5 rounded-full bg-[#A6192E] text-white flex items-center justify-center text-[10px] font-black shrink-0">3</span>
+                            <span>Sayfayı <strong>yenileyin (F5)</strong>. Bildirimler hemen aktifleşecektir.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- UYGULAMA İÇİ SESLİ BİLDİRİM YEDEĞİ -->
+                <div class="bg-white p-3.5 rounded-2xl border border-[#E8DFC8] flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-[#FAF7F2] text-[#824701] flex items-center justify-center text-xs border border-[#E8DFC8]">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-[#31261D]">Uygulama İçi Sesli Uyarı</div>
+                            <div class="text-[10px] text-stone-500">Görev güncellendiğinde ses çal</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="toggleInAppAudioSetting()" id="btnInAppAudioToggle" class="px-3 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer bg-[#1E340C] text-[#FFBF3F]">
+                        Açık
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alt Aksiyonlar -->
+            <div class="bg-[#F2ECE1] p-3.5 px-5 border-t border-[#E8DFC8] flex items-center justify-between text-xs">
+                <button type="button" onclick="testNotificationFromModal()" class="text-[#824701] hover:underline font-bold flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-vial text-xs"></i> Test Bildirimi Gönder
+                </button>
+                <button type="button" onclick="closeNotificationModal()" class="px-4 py-1.5 bg-[#31261D] hover:bg-[#46372A] text-[#FFBF3F] rounded-xl font-bold transition-colors cursor-pointer text-xs">
+                    Kapat
+                </button>
+            </div>
+        </div>
+    </div>
+<script src="yonetici.js"></script>
+</body>
+</html>

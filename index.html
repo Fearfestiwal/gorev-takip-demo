@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CAN ÇEREZ (1978) • Kurumsal Giriş Portalı</title>
+    
+    <!-- PWA & Mobil Meta Etiketleri -->
+    <meta name="theme-color" content="#A6192E">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CAN ÇEREZ">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="icon-192.svg">
+
+    <!-- Tailwind CSS (v4 CDN) -->
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Supabase 7/24 Bulut Veritabanı SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #FAF7F2;
+        }
+        .font-serif {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+    </style>
+
+    <!-- OTOMATİK OTURUM KONTROLÜ (BENİ HATIRLA) & BULUT KURULUM HASH -->
+    <script>
+        (function() {
+            if (window.location.hash && window.location.hash.includes('cloud_setup=')) {
+                try {
+                    const match = window.location.hash.match(/cloud_setup=([^&]+)/);
+                    if (match && match[1]) {
+                        const jsonStr = decodeURIComponent(escape(atob(match[1])));
+                        const parsed = JSON.parse(jsonStr);
+                        if (parsed.url && parsed.key) {
+                            localStorage.setItem('demo_cancerez_supabase_url', parsed.url);
+                            localStorage.setItem('demo_cancerez_supabase_key', parsed.key);
+                            console.log("Supabase bulut yapılandırması link üzerinden otomatik yüklendi!");
+                        }
+                    }
+                } catch(e) {
+                    console.warn("Cloud setup hash hatası:", e);
+                }
+                try {
+                    history.replaceState(null, document.title, window.location.pathname + window.location.search);
+                } catch(e) {}
+            }
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const forceLogout = urlParams.get('logout') === 'true';
+            if (forceLogout) {
+                localStorage.removeItem('demo_cancerez_active_role');
+                localStorage.removeItem('demo_cancerez_remember_admin');
+                localStorage.removeItem('demo_cancerez_remember_staff_user');
+                sessionStorage.clear();
+                window.history.replaceState({}, document.title, window.location.pathname);
+                return;
+            }
+
+            const activeRole = localStorage.getItem('demo_cancerez_active_role');
+            const rememberAdmin = localStorage.getItem('demo_cancerez_remember_admin') === 'true';
+            const rememberStaff = localStorage.getItem('demo_cancerez_remember_staff_user');
+
+            if (rememberAdmin || activeRole === 'admin') {
+                window.location.replace('yonetici.html');
+            } else if (rememberStaff || activeRole === 'staff') {
+                window.location.replace('personel.html');
+            }
+        })();
+    </script>
+</head>
+<body class="text-[#31261D] antialiased min-h-screen flex flex-col bg-[#FAF7F2] selection:bg-[#FFBF3F] selection:text-[#31261D] overflow-x-hidden">
+
+    <!-- ÜST BAR / MARKA ALANI (AYDINLIK & KURUMSAL LOGO TEMASI) -->
+    <header class="bg-white/95 backdrop-blur-md text-[#31261D] shadow-xs border-b border-[#E8DFC8] sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between min-h-[3.75rem] sm:min-h-[4.25rem] py-1.5 sm:py-2 gap-2 flex-wrap sm:flex-nowrap">
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <img src="logo.svg" alt="CAN ÇEREZ (1978)" class="h-9 sm:h-11 w-auto object-contain drop-shadow-xs">
+                    <div class="border-l border-[#E8DFC8] pl-2 sm:pl-3">
+                        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                            <span class="text-[10px] bg-[#A6192E] text-white px-2.5 py-0.5 rounded-md font-black uppercase tracking-wider border border-[#FFBF3F]/40 shadow-xs whitespace-nowrap">
+                                KURUMSAL PORTAL
+                            </span>
+                            <span class="hidden md:inline-block text-[9px] bg-[#FAF2E6] text-[#A6192E] px-2 py-0.5 rounded font-extrabold uppercase border border-[#D49B28]/40 tracking-wider whitespace-nowrap">
+                                CAN ÇEREZ (1978)
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-[#5C4A3C] font-medium hidden md:block">Haftalık Koordinasyon Toplantısı & Aksiyon Sistemi</p>
+                    </div>
+                </div>
+
+                <!-- PWA Yükle Butonu -->
+                <button id="pwaInstallBtn" onclick="installPWA()" title="Uygulamayı Cihaza Yükle" class="hidden bg-[#FFBF3F] hover:bg-[#E5A529] text-[#31261D] text-xs font-black px-3 py-2 rounded-xl shadow-md transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer animate-pulse whitespace-nowrap shrink-0">
+                    <i class="fa-solid fa-cloud-arrow-down text-xs"></i>
+                    <span class="hidden sm:inline">Uygulamayı Yükle</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ANA GİRİŞ & PORTAL GÖVDESİ -->
+    <main class="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8 min-w-0">
+        <div class="max-w-xl w-full space-y-6">
+
+            <!-- HOŞ GELDİNİZ BAŞLIĞI -->
+            <div class="text-center space-y-2">
+                <div class="w-16 h-16 rounded-3xl bg-[#31261D] border border-[#FFBF3F]/40 text-[#FFBF3F] mx-auto flex items-center justify-center text-2xl shadow-xl shadow-[#31261D]/20">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black text-[#31261D] tracking-tight font-serif">
+                    CAN ÇEREZ (1978)
+                </h1>
+                <p class="text-xs uppercase font-extrabold tracking-widest text-[#824701]">
+                    ADIYLA TADIYLA CAN'DAN • GÖREV PORTALI
+                </p>
+                <p class="text-xs sm:text-sm text-[#5C4A3C] max-w-md mx-auto pt-1">
+                    Lütfen devam etmek istediğiniz kurumsal giriş kapısını seçiniz:
+                </p>
+            </div>
+
+            <!-- ROL SEÇİM SEKMELERİ (YÖNETİCİ / PERSONEL) -->
+            <div class="grid grid-cols-2 gap-2 bg-[#EFE8DD] p-1.5 rounded-2xl border border-[#E8DFC8]">
+                <button id="btnRoleAdmin" onclick="switchPortalRole('admin')" class="py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all shadow-md bg-[#31261D] text-white border border-[#FFBF3F]/40 cursor-pointer">
+                    <i class="fa-solid fa-crown text-[#FFBF3F]"></i>
+                    <span>Yönetici Portalı</span>
+                </button>
+                <button id="btnRoleStaff" onclick="switchPortalRole('staff')" class="py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all text-[#5C4A3C] hover:text-[#31261D] hover:bg-[#FAF7F2] cursor-pointer">
+                    <i class="fa-solid fa-users text-[#A6192E]"></i>
+                    <span>Personel Portalı</span>
+                </button>
+            </div>
+
+            <!-- ================= 1. YÖNETİCİ GİRİŞ & KAYIT KARTI ================= -->
+            <div id="adminCard" class="bg-white rounded-3xl shadow-xl border border-[#E8DFC8] p-6 sm:p-8 space-y-5">
+                
+                <!-- Yönetici Alt Sekmeleri (Giriş Yap / Kayıt Ol & Şifre Belirle) -->
+                <div class="flex items-center justify-between border-b border-[#E8DFC8] pb-3">
+                    <div class="flex items-center gap-2">
+                        <button id="adminTabLoginBtn" onclick="switchAdminAuthTab('login')" class="text-xs font-black pb-1 border-b-2 border-[#A6192E] text-[#A6192E] cursor-pointer">
+                            Giriş Yap
+                        </button>
+                        <span class="text-stone-300">|</span>
+                        <button id="adminTabRegisterBtn" onclick="switchAdminAuthTab('register')" class="text-xs font-bold pb-1 text-[#5C4A3C] hover:text-[#31261D] cursor-pointer">
+                            İlk Kurulum / Şifre Belirle (Gmail)
+                        </button>
+                    </div>
+                    <span class="text-[10px] bg-[#FAF7F2] text-[#824701] font-bold px-2 py-0.5 rounded-full border border-[#E8DFC8]">
+                        Yönetici
+                    </span>
+                </div>
+
+                <!-- 1.A. YÖNETİCİ GİRİŞ FORMU -->
+                <form id="adminLoginForm" onsubmit="handleAdminLoginSubmit(event)" class="space-y-4">
+                    <div>
+                        <label class="block font-bold text-[#31261D] text-xs mb-1.5 flex items-center gap-1.5">
+                            <i class="fa-solid fa-envelope text-[#A6192E]"></i> Gmail / E-Posta Adresi (İsteğe Bağlı)
+                        </label>
+                        <input type="text" id="adminLoginEmail" placeholder="ornek@gmail.com (Opsiyonel)"
+                               class="w-full px-4 py-3 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] text-sm focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E] transition-all">
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block font-bold text-[#31261D] text-xs flex items-center gap-1.5">
+                                <i class="fa-solid fa-lock text-[#A6192E]"></i> Yönetici Şifresi *
+                            </label>
+                        </div>
+                        <div class="relative">
+                            <input type="password" id="adminLoginPassword" placeholder="••••••••" required
+                                   class="w-full px-4 py-3 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] text-sm focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E] transition-all font-mono">
+                            <button type="button" onclick="togglePassVisibility('adminLoginPassword', 'adminEyeIcon')" class="absolute right-3.5 top-3.5 text-stone-400 hover:text-stone-700 text-sm cursor-pointer">
+                                <i id="adminEyeIcon" class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-[#7A6A5C] font-medium mt-1 flex items-center justify-between">
+                            <span><i class="fa-solid fa-shield-halved text-[#A6192E] mr-1"></i>Yetkili Yönetici Girişi</span>
+                        </p>
+                    </div>
+
+                    <!-- BENİ HATIRLA MODERN TOGGLE BUTONU -->
+                    <div onclick="toggleRememberMe('admin')" class="flex items-center justify-between p-3 rounded-2xl bg-[#FAF7F2] border border-[#E8DFC8] hover:border-[#FFBF3F] cursor-pointer transition-all select-none active:scale-[0.99]">
+                        <div class="flex items-center gap-2.5">
+                            <div id="adminRememberIcon" class="w-8 h-8 rounded-xl bg-[#1E340C] text-[#FFBF3F] flex items-center justify-center text-xs shadow-xs">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-black text-[#31261D] block">Beni Hatırla</span>
+                                <span id="adminRememberSubtext" class="text-[10px] text-[#5C4A3C] font-semibold">Bu cihazda oturumu sürekli açık tut</span>
+                            </div>
+                        </div>
+                        <div id="adminRememberSwitch" class="w-11 h-6 bg-[#1E340C] rounded-full p-0.5 transition-colors duration-200 ease-in-out flex items-center">
+                            <div id="adminRememberKnob" class="w-5 h-5 bg-white rounded-full shadow-md transform translate-x-5 transition-transform duration-200 ease-in-out flex items-center justify-center text-[9px] text-[#1E340C] font-black">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                        </div>
+                        <input type="hidden" id="adminRememberMe" value="true">
+                    </div>
+
+                    <div id="adminLoginError" class="hidden text-xs text-[#A6192E] font-bold bg-rose-50 border border-rose-200 p-3 rounded-xl">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i> E-posta veya şifre hatalı!
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-[#A6192E] to-[#8C1224] hover:from-[#B81D33] hover:to-[#A6192E] text-white rounded-2xl font-black text-sm shadow-lg shadow-[#A6192E]/25 border border-[#FFBF3F]/30 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer">
+                        <i class="fa-solid fa-right-to-bracket text-[#FFBF3F]"></i>
+                        Yönetici Paneline Giriş Yap
+                    </button>
+                </form>
+
+                <!-- 1.B. YÖNETİCİ İLK KURULUM & GMAIL DOĞRULAMA FORMU -->
+                <form id="adminRegisterForm" onsubmit="handleAdminRegisterSubmit(event)" class="space-y-4 hidden">
+                    <div class="bg-[#FFFDF7] p-3 rounded-2xl border border-[#FFBF3F]/40 text-[#824701] text-xs space-y-1">
+                        <p class="font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-shield-halved text-[#A6192E]"></i>
+                            Gmail Doğrulamalı Yönetici Kaydı:
+                        </p>
+                        <p class="text-[11px] text-[#5C4A3C]">
+                            Kendi Gmail adresinizi ve belirleyeceğiniz özel şifreyi giriniz. Sistem tek kullanımlık güvenlik koduyla kimliğinizi mühürler.
+                        </p>
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-[#31261D] text-xs mb-1.5">Yönetici Ad Soyad *</label>
+                        <input type="text" id="regAdminName" placeholder="Örn: Şirket Yöneticisi" required
+                               class="w-full px-4 py-3 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] text-sm focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-[#31261D] text-xs mb-1.5 flex items-center gap-1.5">
+                            <i class="fa-brands fa-google text-[#A6192E]"></i> Gmail Adresiniz *
+                        </label>
+                        <input type="email" id="regAdminEmail" placeholder="ornek@gmail.com" required
+                               class="w-full px-4 py-3 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] text-sm focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold text-[#31261D] text-xs mb-1.5">Yeni Şifreniz *</label>
+                            <input type="password" id="regAdminPass" placeholder="En az 4 karakter" required minlength="4"
+                                   class="w-full px-4 py-3 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] text-sm focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-[#31261D] text-xs mb-1.5">Şifre Tekrarı *</label>
+                            <input type="password" id="regAdminPassConfirm" placeholder="Tekrar yazınız" required minlength="4"
+                                   class="w-full px-4 py-3 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] text-sm focus:outline-none focus:ring-2 focus:ring-[#A6192E]/20 focus:border-[#A6192E]">
+                        </div>
+                    </div>
+
+                    <!-- GMAIL GÜVENLİK KODU ADIMI -->
+                    <div id="otpSection" class="space-y-3 pt-2 border-t border-[#E8DFC8]">
+                        <div class="flex items-center justify-between">
+                            <label class="block font-bold text-[#31261D] text-xs flex items-center gap-1.5">
+                                <i class="fa-solid fa-key text-[#FFBF3F]"></i> 6 Haneli Aktivasyon Kodu
+                            </label>
+                            <button type="button" onclick="sendGmailVerificationCode()" class="text-[11px] font-bold text-[#A6192E] hover:underline flex items-center gap-1 cursor-pointer">
+                                <i class="fa-solid fa-paper-plane"></i> Kod Üret & Gmail Aç
+                            </button>
+                        </div>
+                        <input type="text" id="regOtpInput" placeholder="6 haneli kod" maxlength="6"
+                               class="w-full px-4 py-3 rounded-xl border border-[#FFBF3F]/60 bg-[#FFFDF7] text-[#31261D] font-mono text-center tracking-[0.3em] text-lg font-black focus:outline-none focus:ring-2 focus:ring-[#FFBF3F]">
+                        <p id="otpStatusHint" class="text-[11px] text-[#5C4A3C]">
+                            Yukarıdaki butona bastığınızda üretilen kod Gmail ekranınıza taslak olarak gelir veya sistem tarafından gösterilir.
+                        </p>
+                    </div>
+
+                    <div id="adminRegisterError" class="hidden text-xs text-[#A6192E] font-bold bg-rose-50 border border-rose-200 p-3 rounded-xl"></div>
+
+                    <button type="submit" class="w-full py-3.5 bg-[#1E340C] hover:bg-[#2C4A14] text-white rounded-2xl font-black text-sm shadow-lg shadow-[#1E340C]/25 border border-[#FFBF3F]/40 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer">
+                        <i class="fa-solid fa-check text-[#FFBF3F]"></i>
+                        Hesabı Doğrula & Yönetici Olarak Başla
+                    </button>
+                </form>
+            </div>
+
+            <!-- ================= 2. PERSONEL GİRİŞ KARTI ================= -->
+            <div id="staffCard" class="bg-white rounded-3xl shadow-xl border border-[#E8DFC8] p-6 sm:p-8 space-y-5 hidden">
+                <div class="border-b border-[#E8DFC8] pb-3 flex items-center justify-between">
+                    <div>
+                        <h3 class="font-bold text-sm text-[#31261D] flex items-center gap-2">
+                            <i class="fa-solid fa-user-check text-[#1E340C]"></i>
+                            Personel Giriş Portalı
+                        </h3>
+                        <p class="text-[11px] text-[#5C4A3C]">Size atanmış görevleri görmek veya yeni personel kaydı oluşturmak için:</p>
+                    </div>
+                    <span class="text-[10px] bg-[#FAF7F2] text-[#1E340C] font-bold px-2 py-0.5 rounded-full border border-[#E8DFC8]">
+                        Çalışan
+                    </span>
+                </div>
+
+                <!-- PERSONEL SEKMELERİ: GİRİŞ YAP / YENİ KAYIT -->
+                <div class="flex items-center gap-4 border-b border-[#E8DFC8] pb-1">
+                    <button type="button" id="staffTabLoginBtn" onclick="switchStaffAuthTab('login')" class="text-xs font-black pb-1 border-b-2 border-[#1E340C] text-[#1E340C] cursor-pointer">
+                        Mevcut Personel Girişi
+                    </button>
+                    <button type="button" id="staffTabRegisterBtn" onclick="switchStaffAuthTab('register')" class="text-xs font-bold pb-1 text-[#5C4A3C] hover:text-[#31261D] cursor-pointer flex items-center gap-1">
+                        <i class="fa-solid fa-user-plus text-[#1E340C]"></i> Yeni Personel Kaydı (+)
+                    </button>
+                </div>
+
+                <!-- 2.A. MEVCUT PERSONEL GİRİŞ FORMU -->
+                <form id="staffLoginForm" onsubmit="handleStaffLoginSubmit(event)" class="space-y-4">
+                    <div>
+                        <label class="block font-bold text-[#31261D] text-xs mb-1.5 flex items-center gap-1.5">
+                            <i class="fa-solid fa-user text-[#824701]"></i> Personel Profilinizi Seçin *
+                        </label>
+                        <select id="staffSelectUser" required class="w-full px-4 py-3 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#FFBF3F] focus:border-[#FFBF3F]">
+                            <option value="">-- Lütfen Adınızı Seçiniz --</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block font-bold text-[#31261D] text-xs flex items-center gap-1.5">
+                                <i class="fa-solid fa-key text-[#824701]"></i> Personel PIN / Şifreniz *
+                            </label>
+                            <span class="text-[10px] text-[#824701] font-semibold">Belirlediğiniz veya yöneticinizin verdiği şifre</span>
+                        </div>
+                        <input type="password" id="staffInputPin" placeholder="PIN Kodunuz (En az 4 hane)" maxlength="10" required
+                               class="w-full px-4 py-3 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] text-base font-mono text-center tracking-widest font-black focus:outline-none focus:ring-2 focus:ring-[#FFBF3F]">
+                    </div>
+
+                    <!-- BENİ HATIRLA MODERN TOGGLE BUTONU -->
+                    <div class="space-y-2 pt-1">
+                        <div onclick="toggleRememberMe('staff')" class="flex items-center justify-between p-3 rounded-2xl bg-[#FAF7F2] border border-[#E8DFC8] hover:border-[#FFBF3F] cursor-pointer transition-all select-none active:scale-[0.99]">
+                            <div class="flex items-center gap-2.5">
+                                <div id="staffRememberIcon" class="w-8 h-8 rounded-xl bg-[#1E340C] text-[#FFBF3F] flex items-center justify-center text-xs shadow-xs">
+                                    <i class="fa-solid fa-check"></i>
+                                </div>
+                                <div>
+                                    <span class="text-xs font-black text-[#31261D] block">Beni Hatırla</span>
+                                    <span id="staffRememberSubtext" class="text-[10px] text-[#5C4A3C] font-semibold">Bu cihazı adıma zimmetle (Doğrudan aç)</span>
+                                </div>
+                            </div>
+                            <div id="staffRememberSwitch" class="w-11 h-6 bg-[#1E340C] rounded-full p-0.5 transition-colors duration-200 ease-in-out flex items-center">
+                                <div id="staffRememberKnob" class="w-5 h-5 bg-white rounded-full shadow-md transform translate-x-5 transition-transform duration-200 ease-in-out flex items-center justify-center text-[9px] text-[#1E340C] font-black">
+                                    <i class="fa-solid fa-check"></i>
+                                </div>
+                            </div>
+                            <input type="hidden" id="staffRememberMe" value="true">
+                        </div>
+                        <div class="text-right">
+                            <button type="button" onclick="openStaffForgotPin()" class="text-[11px] text-[#A6192E] font-bold hover:underline cursor-pointer inline-flex items-center gap-1">
+                                <i class="fa-solid fa-circle-question"></i> Şifremi Unuttum
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="staffLoginError" class="hidden text-xs text-[#A6192E] font-bold bg-rose-50 border border-rose-200 p-3 rounded-xl">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i> Hatalı PIN kodu! Şifrenizi unuttuysanız yöneticinizden sıfırlamasını isteyebilirsiniz.
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 bg-[#31261D] hover:bg-[#46372A] text-[#FFBF3F] rounded-2xl font-black text-sm shadow-lg shadow-[#31261D]/25 border border-[#FFBF3F]/30 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer">
+                        <i class="fa-solid fa-arrow-right-to-bracket text-[#FFBF3F]"></i>
+                        Görevlerime Giriş Yap
+                    </button>
+                </form>
+
+                <!-- 2.B. YENİ PERSONEL KENDİ KENDİNE KAYIT FORMU -->
+                <form id="staffRegisterForm" onsubmit="handleStaffRegisterSubmit(event)" class="space-y-3.5 hidden">
+                    <div class="bg-[#FFFDF7] p-3 rounded-2xl border border-[#FFBF3F]/40 text-[#824701] text-xs space-y-1">
+                        <p class="font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-id-card text-[#1E340C]"></i>
+                            Can Çerez Personel Kayıt Ekranı:
+                        </p>
+                        <p class="text-[11px] text-[#5C4A3C]">
+                            Bilgilerinizi ve unutmayacağınız bir şifre giriniz. Şifrenizi unutursanız yöneticiniz panelinden anında görebilir veya sıfırlayabilir.
+                        </p>
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-[#31261D] text-xs mb-1">Adınız ve Soyadınız *</label>
+                        <input type="text" id="regStaffName" placeholder="Örn: Ayşe Demir" required
+                               class="w-full px-4 py-2.5 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] text-sm focus:outline-none focus:ring-2 focus:ring-[#1E340C]/30 focus:border-[#1E340C]">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold text-[#31261D] text-xs mb-1">Telefon Numaranız *</label>
+                            <input type="tel" id="regStaffPhone" placeholder="05XX XXX XX XX" required
+                                   class="w-full px-4 py-2.5 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] text-sm focus:outline-none focus:ring-2 focus:ring-[#1E340C]/30 focus:border-[#1E340C]">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-[#31261D] text-xs mb-1">E-posta (İsteğe Bağlı)</label>
+                            <input type="email" id="regStaffEmail" placeholder="ornek@gmail.com"
+                                   class="w-full px-4 py-2.5 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] text-sm focus:outline-none focus:ring-2 focus:ring-[#1E340C]/30 focus:border-[#1E340C]">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-[#31261D] text-xs mb-1">Şirketteki Göreviniz / Unvanınız</label>
+                        <select id="regStaffRole" class="w-full px-4 py-2.5 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#1E340C]/30">
+                            <option value="Satış Danışmanı">Şube Satış Danışmanı</option>
+                            <option value="Kasiyer">Kasiyer</option>
+                            <option value="Reyon Görevlisi">Reyon Görevlisi / Düzen</option>
+                            <option value="Depo & Stok Sorumlusu">Depo & Stok Sorumlusu</option>
+                            <option value="Barista / Servis">Barista / Servis Görevlisi</option>
+                            <option value="Şube Personeli">Genel Şube Personeli</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold text-[#31261D] text-xs mb-1">Kendi Belirleyeceğiniz Şifre/PIN *</label>
+                            <input type="password" id="regStaffPin" placeholder="En az 4 hane (Örn: 2026)" required minlength="4" maxlength="10"
+                                   class="w-full px-4 py-2.5 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] text-sm text-center font-mono tracking-widest font-black focus:outline-none focus:ring-2 focus:ring-[#1E340C]/30">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-[#31261D] text-xs mb-1">Şifre Tekrarı *</label>
+                            <input type="password" id="regStaffPinConfirm" placeholder="Tekrar yazınız" required minlength="4" maxlength="10"
+                                   class="w-full px-4 py-2.5 rounded-xl border border-[#E8DFC8] bg-[#FAF7F2] text-[#31261D] text-sm text-center font-mono tracking-widest font-black focus:outline-none focus:ring-2 focus:ring-[#1E340C]/30">
+                        </div>
+                    </div>
+
+                    <div id="staffRegisterError" class="hidden text-xs text-[#A6192E] font-bold bg-rose-50 border border-rose-200 p-3 rounded-xl"></div>
+
+                    <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-[#1E340C] to-[#2E4F14] hover:from-[#2E4F14] hover:to-[#1E340C] text-[#FFBF3F] rounded-2xl font-black text-sm shadow-lg shadow-[#1E340C]/25 border border-[#FFBF3F]/40 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer">
+                        <i class="fa-solid fa-check text-[#FFBF3F]"></i>
+                        Kaydımı Oluştur & Görevlerime Başla
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- KURUMSAL FOOTER -->
+    <footer class="py-6 border-t border-[#E8DFC8] bg-[#FAF7F2] text-center text-xs text-[#5C4A3C] mt-auto">
+        <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <span class="font-black text-[#31261D] text-sm font-serif">CAN ÇEREZ</span>
+                <span class="text-[#FFBF3F] bg-[#31261D] px-2 py-0.5 rounded text-[10px] font-bold border border-[#FFBF3F]/30">1978</span>
+                <span class="text-[#824701] font-semibold text-xs">• Adıyla Tadıyla Can'dan</span>
+            </div>
+            <p class="text-xs text-[#5C4A3C]">
+                <strong>CAN ÇEREZ (1978)</strong> • Tüm hakları saklıdır. © 1978 - 2026
+            </p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT: PORTAL & GİRİŞ MANTIĞI -->
+    <script src="index.js"></script>
+</body>
+</html>
